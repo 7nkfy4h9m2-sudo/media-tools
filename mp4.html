@@ -514,7 +514,7 @@ async function loadExternalSubtitle(){
   let tracks;
   if(/\.sup$/i.test(file.name))tracks=parsePgs(new Uint8Array(await file.arrayBuffer()),file.name);
   else{const source=decodeSubtitle(await file.arrayBuffer(),$('subencoding').value);
-   if(/\.idx$/i.test(file.name)){const pair=$('subpair').files[0];if(!pair)throw Error('IDX와 짝이 되는 SUB 파일을 함께 선택하세요.');tracks=await parseVobSub(source,pair,file.name)}
+   if(/\.idx$/i.test(file.name)){const pair=$('subpair').files[0];if(!pair)throw Error('IDX와 짝이 되는 SUB 파일을 함께 선택하세요.');if(!/\.sub$/i.test(pair.name))throw Error('VobSub 짝 파일은 .sub 확장자여야 합니다.');tracks=await parseVobSub(source,pair,file.name)}
    else if(/\.(ass|ssa)$/i.test(file.name))tracks=parseExternalAss(source,file.name);
    else if(/\.(smi|sami)$/i.test(file.name))tracks=parseSmi(source,file.name);
    else throw Error('SMI·ASS·SSA·SUP·IDX 파일을 선택하세요.');
@@ -2060,4 +2060,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-</pre></details><script data-ui-only>(()=>{const slot=document.getElementById('ui-settings-slot'),settings=document.getElementById('subtitle-settings');if(slot&&settings){settings.open=false;slot.append(settings)}document.querySelectorAll('#table tbody tr').forEach(labelRow);const rows=document.getElementById('rows');if(rows)new MutationObserver(()=>rows.querySelectorAll('tr').forEach(labelRow)).observe(rows,{childList:true,subtree:true});function labelRow(row){const labels=['파일','해상도','크기','상태','작업'];[...row.children].forEach((td,i)=>{if(td.dataset.label!==labels[i])td.dataset.label=labels[i]})}})();</script><script>if(location.protocol==='file:')document.querySelectorAll('.media-home').forEach(link=>{link.hidden=true});</script></body></html>
+</pre></details><script data-ui-only>(()=>{const slot=document.getElementById('ui-settings-slot'),settings=document.getElementById('subtitle-settings');if(slot&&settings){settings.open=false;slot.append(settings)}document.querySelectorAll('#table tbody tr').forEach(labelRow);const rows=document.getElementById('rows');if(rows)new MutationObserver(()=>rows.querySelectorAll('tr').forEach(labelRow)).observe(rows,{childList:true,subtree:true});function labelRow(row){const labels=['파일','해상도','크기','상태','작업'];[...row.children].forEach((td,i)=>{if(td.dataset.label!==labels[i])td.dataset.label=labels[i]})}})();</script><script>if(location.protocol==='file:')document.querySelectorAll('.media-home').forEach(link=>{link.hidden=true});</script><script data-ios-accept-fix>(()=>{
+/* iPhone·iPad Safari는 iOS가 모르는 확장자(ASS·SSA·SMI·SUP·IDX·SUB·TTC 등)를 accept 목록에 있어도 회색으로 막음.
+   iOS에서만 아래 입력의 accept 제한을 풀고, 확장자 검사는 기존 불러오기 코드가 담당함. */
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!ios)return;
+const ids=['subfile','subpair','fontfiles'];
+const fix=()=>ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.hasAttribute('accept')){el.dataset.accept=el.getAttribute('accept');el.removeAttribute('accept')}});
+fix();
+document.addEventListener('click',e=>{const t=e.target;if(t instanceof HTMLInputElement&&t.type==='file')fix()},true);
+})();</script></body></html>
+
