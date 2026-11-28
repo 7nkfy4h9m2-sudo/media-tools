@@ -360,7 +360,7 @@ function subtitleTime(value){const m=value.trim().match(/^(\d+):(\d{1,2}):(\d{1,
 function parseExternalAss(source,name){
  source=source.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
  if(!/^\s*\[Script Info\]/im.test(source))throw Error('ASS·SSA의 Script Info 헤더가 없습니다.');
- let inEvents=false,format=[],cues=[];
+ let inEvents=false,format=[],cues=[],skipped=0;
  for(const line of source.split('\n')){
   if(/^\s*\[/.test(line)){inEvents=/^\s*\[Events\]/i.test(line);continue}if(!inEvents)continue;
   if(/^\s*Format:/i.test(line)){format=line.slice(line.indexOf(':')+1).split(',').map(v=>v.trim().toLowerCase());continue}
@@ -368,11 +368,11 @@ function parseExternalAss(source,name){
   if(!format.includes('start')||!format.includes('end')||format.at(-1)!=='text')throw Error('ASS·SSA Events의 Format 선언을 확인하세요. Text는 마지막 필드여야 합니다.');
   let rest=line.slice(line.indexOf(':')+1).trimStart(),fields=[];
   for(let i=0;i<format.length-1;i++){const n=rest.indexOf(',');if(n<0)throw Error('ASS·SSA 대사 필드가 부족합니다.');fields.push(rest.slice(0,n));rest=rest.slice(n+1)}fields.push(rest);
-  const start=subtitleTime(fields[format.indexOf('start')]),end=subtitleTime(fields[format.indexOf('end')]);if(end<=start)throw Error('자막 종료 시간이 시작 시간보다 늦어야 합니다.');
+  const start=subtitleTime(fields[format.indexOf('start')]),end=subtitleTime(fields[format.indexOf('end')]);if(end<=start){skipped++;continue}
   cues.push({start,end,raw:rest,text:''});if(cues.length>200000)throw Error('자막 항목이 너무 많습니다.');
  }
  if(!cues.length)throw Error('표시할 ASS·SSA 대사가 없습니다.');
- const track={name,codec:/\[V4\+ Styles\]/i.test(source)?'S_TEXT/ASS':'S_TEXT/SSA',supported:true,header:source,assSource:source,cues:cues.sort((a,b)=>a.start-b.start)};buildAss(track);return [track];
+ const track={name,codec:/\[V4\+ Styles\]/i.test(source)?'S_TEXT/ASS':'S_TEXT/SSA',supported:true,header:source,assSource:source,skipped,cues:cues.sort((a,b)=>a.start-b.start)};buildAss(track);return [track];
 }
 // Bitmap subtitle readers. Binary layouts checked against FFmpeg's public decoder documentation.
 // Original JavaScript implementation; no external runtime or network dependency.
@@ -520,7 +520,7 @@ async function loadExternalSubtitle(){
    else throw Error('SMI·ASS·SSA·SUP·IDX 파일을 선택하세요.');
   }
   const fonts=[];for(const f of assEmbeddedFonts(tracks[0].header||''))fonts.push(await inspectFont(f.blob,f.name,'외부 자막 내장'));
-  externalTracks=tracks;externalFonts=fonts;$('externalnote').textContent=file.name+' · '+tracks.length+'개 트랙을 불러왔습니다. '+(tracks[0].codec==='SMI_RICH'?'SMI 색상·크기·글꼴·굵게·기울임·밑줄·정렬과 연결 이미지를 합성합니다.':tracks[0].codec==='BITMAP'?'원본 이미지 자막의 색상·투명도·시간·위치를 사용합니다.':'ASS·SSA 원문 스타일·벡터 그림을 합성합니다. 아래 글꼴 점검을 확인하세요.');$('removesub').hidden=false;refreshSubtitleOptions();
+  externalTracks=tracks;externalFonts=fonts;$('externalnote').textContent=file.name+' · '+tracks.length+'개 트랙을 불러왔습니다. '+(tracks[0].codec==='SMI_RICH'?'SMI 색상·크기·글꼴·굵게·기울임·밑줄·정렬과 연결 이미지를 합성합니다.':tracks[0].codec==='BITMAP'?'원본 이미지 자막의 색상·투명도·시간·위치를 사용합니다.':'ASS·SSA 원문 스타일·벡터 그림을 합성합니다. 아래 글꼴 점검을 확인하세요.')+(tracks[0].skipped?' 표시 시간이 0초 이하인 대사 '+tracks[0].skipped+'개는 화면에 나오지 않으므로 건너뜁니다.':'');$('removesub').hidden=false;refreshSubtitleOptions();
  }catch(e){externalTracks=[];externalFonts=[];refreshSubtitleOptions();$('externalnote').textContent='외부 자막 불러오기 실패: '+e.message;status('외부 자막을 다시 선택하거나 제거해 주세요.',true);$('removesub').hidden=false;externalLoadError=true;}
  finally{subtitleBusy=false;input.disabled=false;setExternalDisabled(false);subtitleChoice()}
 }
