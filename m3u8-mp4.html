@@ -279,15 +279,23 @@ $('srcForm').addEventListener('submit', async e => {
   } catch (err) { show($('srcErr'), err instanceof UserError ? err.message : '분석 중 오류가 발생했습니다: ' + err.message); log('[분석 오류] ' + err.message); }
   finally { $('btnParse').disabled = false; $('btnParse').textContent = '분석'; }
 });
+/* Audio language: readable names + remembered preference (applied to the next stream too). */
+const AUDIO_LANG_KEY = 'media-tools.m3u8.audio-language', FASTSTART_KEY = 'media-tools.m3u8.faststart';
+function prefGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function prefSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+let audioNames = null;
+function audioLangKey(c) { try { return Intl.getCanonicalLocales(String(c || '').replace(/_/g, '-'))[0].split('-')[0].toLowerCase(); } catch { return ''; } }
+function audioLangName(c) { try { audioNames ??= new Intl.DisplayNames(['ko'], { type: 'language' }); const n = audioNames.of(c); return n && n !== c ? n : c; } catch { return c; } }
 async function pickVariant() {
   const v = state.master.variants[+$('variant').value];
   const group = state.master.audio.filter(a => a.group && a.group === v.audio);
   const ext = group.filter(a => a.uri);
   const opts = [];
   if (!ext.length || group.some(a => !a.uri)) opts.push(['', '영상에 포함된 음성']);
-  ext.forEach(a => opts.push([a.uri, a.name + (a.lang ? ` (${a.lang})` : '')]));
+  ext.forEach(a => opts.push([a.uri, a.name + (a.lang ? ` (${audioLangName(a.lang)})` : '')]));
   $('audio').innerHTML = opts.map(([u, n]) => `<option value="${esc(u)}">${esc(n)}</option>`).join('');
   const def = ext.find(a => a.def); if (def && !opts.some(o => o[0] === '')) $('audio').value = def.uri;
+  const savedLang = prefGet(AUDIO_LANG_KEY), liked = savedLang && ext.find(a => audioLangKey(a.lang) === savedLang); if (liked) $('audio').value = liked.uri;
   $('audWrap').hidden = opts.length < 2 && opts[0][0] === '';
   state.media = null; state.audioMedia = null; renderInfo(true);
   try {
@@ -303,7 +311,9 @@ async function pickAudio(noRender) {
   if (!noRender) renderInfo();
 }
 $('variant').addEventListener('change', () => { show($('srcErr')); pickVariant(); });
-$('audio').addEventListener('change', () => { show($('srcErr')); pickAudio(); });
+$('audio').addEventListener('change', () => { const a = state.master?.audio.find(x => x.uri && x.uri === $('audio').value), k = a && audioLangKey(a.lang); if (k) prefSet(AUDIO_LANG_KEY, k); show($('srcErr')); pickAudio(); });
+if (prefGet(FASTSTART_KEY) !== null) $('faststart').checked = prefGet(FASTSTART_KEY) === '1';
+$('faststart').addEventListener('change', () => prefSet(FASTSTART_KEY, $('faststart').checked ? '1' : '0'));
 function renderInfo(loading) {
   $('info').hidden = false;
   const m = state.media, chips = [], warns = [];
