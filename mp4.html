@@ -1980,11 +1980,11 @@ new MutationObserver(list=>{const now=performance.now(),touched=new Set();for(co
 if(m.type==='attributes'){if(el.nodeType!==1)continue;const a=m.attributeName;
 if(a==='hidden'&&m.oldValue!==null&&!el.hidden){if(el.matches('.err'))play(el,'mt-shake');else if(el.matches(DONE))play(el,'mt-pop');else if(el.matches(REVEAL))play(el,'mt-in')}
 else if(a==='class'){const old=' '+(m.oldValue||'')+' ';if((el.classList.contains('error')&&!old.includes(' error '))||(el.classList.contains('bad')&&!old.includes(' bad ')))play(el,'mt-shake')}
-else if(a==='disabled'&&m.oldValue!==null&&!el.disabled&&el.matches(DONE))play(el,'mt-pop')}
+else if(a==='disabled'&&m.oldValue!==null&&!el.disabled&&el.matches(DONE))play(el,'mt-pop');else if(a==='href'&&m.oldValue===null&&el.matches('a.save'))play(el,'mt-pop')}
 else{const s=statusEl(el);if(s&&!s.hidden&&!s.classList.contains('toast'))touched.add(s)}}
 /* 진행률처럼 연속으로 바뀌는 문구는 건너뛰고, 띄엄띄엄 바뀌는 안내 문구만 부드럽게 갱신한다. */
 for(const s of touched){const last=seen.get(s)||0;seen.set(s,now);if(now-last<1500||!s.textContent.trim())continue;play(s,s.classList.contains('error')?'mt-shake':'mt-fade')}
-}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeOldValue:true,attributeFilter:['hidden','class','disabled']});
+}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeOldValue:true,attributeFilter:['hidden','class','disabled','href']});
 document.addEventListener('change',e=>{const t=e.target;if(t instanceof HTMLInputElement&&(t.type==='checkbox'||t.type==='radio'))play(t,'mt-tick')},true)})();
 </script></body></html>
 
