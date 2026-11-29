@@ -7,29 +7,14 @@
 
 
 
-<style id="mt-motion">/* Media Tools motion layer v1 — 모든 페이지에 동일하게 유지. 명칭은 마이크로 인터랙션 지침(01 버튼 프레스, 05 체크, 09 토스트, 11 로딩 완료, 12 셰이크 등) 기준. */
-:root{--mt-out:cubic-bezier(.2,.8,.2,1);--mt-accent:52,120,246}
+<style id="mt-motion">/* Media Tools motion layer v2 — 6개 페이지 공통(원본: index.html, 동기화: scripts/motion_sync.py). 01 버튼 프레스만 CSS로, 나머지는 아래 스크립트가 담당. */
 @media (prefers-reduced-motion:no-preference){
-button:not(.drop),a.item-action,a.download,a.btn{transition-property:background-color,border-color,box-shadow,color,opacity,transform;transition-duration:.14s;transition-timing-function:var(--mt-out)}
-button:not(.drop):not(:disabled):active,a.item-action:active,a.download:active,a.btn:active{transform:scale(.97)}
-input[type=file]::file-selector-button{transition:background-color .14s,border-color .14s,transform .14s var(--mt-out)}
+button:not(.drop),a.item-action,a.download,a.save,a.primary,a.btn{transition-property:background-color,border-color,box-shadow,color,opacity,transform;transition-duration:.14s;transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+button:not(.drop):not(:disabled):active,a.item-action:active,a.download:active,a.save[href]:active,a.primary:active,a.btn:active{transform:scale(.97)}
+input[type=file]::file-selector-button{transition:background-color .14s,border-color .14s,transform .14s}
 input[type=file]::file-selector-button:active{transform:scale(.97)}
-.drop{transition:background-color .18s,border-color .18s,box-shadow .18s,transform .18s var(--mt-out)}
-.drop.drag,.drop.over{transform:scale(1.01)}
-.fill,#bar{transition:width .25s var(--mt-out)}
-.mt-in{animation:mt-in .22s var(--mt-out) both}
-.mt-fade{animation:mt-fade .18s var(--mt-out) both}
-.mt-pop{animation:mt-pop .42s var(--mt-out) both}
-.mt-shake{animation:mt-shake .32s cubic-bezier(.36,.07,.19,.97) both}
-.mt-tick{animation:mt-tick .2s var(--mt-out)}
-.item-grid>.item-card{animation:mt-in .28s var(--mt-out) both}
-.item-grid>.item-card:nth-child(2){animation-delay:.03s}.item-grid>.item-card:nth-child(3){animation-delay:.06s}.item-grid>.item-card:nth-child(4){animation-delay:.09s}.item-grid>.item-card:nth-child(n+5){animation-delay:.12s}
+.fill,#bar{transition:width .25s cubic-bezier(.2,.8,.2,1)}
 }
-@keyframes mt-in{from{opacity:0;transform:translateY(6px)}}
-@keyframes mt-fade{from{opacity:.35}}
-@keyframes mt-pop{0%{opacity:.6;transform:scale(.94);box-shadow:0 0 0 0 rgba(var(--mt-accent),.35)}55%{opacity:1;transform:scale(1.03)}100%{transform:none;box-shadow:0 0 0 9px rgba(var(--mt-accent),0)}}
-@keyframes mt-shake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
-@keyframes mt-tick{from{transform:scale(.82)}}
 </style></head><body class="tool-page"><main><header class="tool-heading"><div class="media-title-row"><h1>Image Vertical Merger</h1><a class="media-home" href="index.html" aria-label="Media Tools 메인으로 이동" title="Media Tools 메인으로 이동"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M10 20v-6h4v6"/></svg></a></div></header>
 <input hidden type="file" id="files" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple>
 <button id="drop" class="drop file-picker" type="button" title="이미지를 끌어 놓거나 Ctrl+V로 붙여 넣을 수도 있습니다."><strong>파일 선택</strong></button>
@@ -92,19 +77,27 @@ document.addEventListener('paste',e=>{const t=e.target;if(t instanceof HTMLTextA
 const files=[...(e.clipboardData?.files||[])].filter(f=>ext[f.type]);if(!files.length)return;e.preventDefault();
 const d=new Date(),p=n=>String(n).padStart(2,'0'),stamp=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 if(!document.getElementById('files').disabled)addFiles(files.map((f,i)=>new File([f],`pasted-${stamp}${files.length>1?'-'+(i+1):''}.${ext[f.type]}`,{type:f.type,lastModified:d.getTime()+i})))})})();
-</script><script id="mt-motion-js">/* Media Tools motion layer v1 — 기존 기능 코드는 건드리지 않고 DOM 상태 변화만 관찰해 피드백을 붙인다. */
-(()=>{if(!window.MutationObserver||!window.matchMedia)return;const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const play=(el,name)=>{if(reduce.matches||!el.isConnected)return;el.classList.remove('mt-in','mt-fade','mt-pop','mt-shake','mt-tick');void el.offsetWidth;el.classList.add(name);el.addEventListener('animationend',()=>el.classList.remove(name),{once:true})};
+</script><script id="mt-motion-js">/* Media Tools motion layer v2 — 기능 코드는 건드리지 않고 DOM 상태 변화만 관찰한다. Web Animations API를 써서 클래스·레이아웃을 건드리지 않는다. */
+(()=>{if(!window.MutationObserver||!window.matchMedia||!Element.prototype.animate)return;const reduce=matchMedia('(prefers-reduced-motion: reduce)'),ease='cubic-bezier(.2,.8,.2,1)';
+const FX={in:[[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:ease}],
+fade:[[{opacity:.35},{opacity:1}],{duration:180,easing:ease}],
+pop:[[{transform:'scale(.94)',boxShadow:'0 0 0 0 rgba(52,120,246,.35)'},{transform:'scale(1.03)',offset:.55},{transform:'none',boxShadow:'0 0 0 9px rgba(52,120,246,0)'}],{duration:420,easing:ease}],
+shake:[[{transform:'none'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(-4px)'},{transform:'translateX(2px)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.36,.07,.19,.97)'}],
+tick:[[{transform:'scale(.82)'},{transform:'none'}],{duration:200,easing:ease}]};
+const live=new WeakMap();let budget=0;
+/* 한 번에 많은 요소가 바뀌면(대량 변환 등) 앞의 몇 개만 움직여 버벅임을 막는다. */
+const play=(el,name,delay=0)=>{if(reduce.matches||!el.isConnected||budget<=0)return;budget--;live.get(el)?.cancel();const [k,o]=FX[name],a=el.animate(k,{...o,delay,fill:delay?'backwards':'auto'});live.set(el,a)};
 const DONE='a.download,button.download,#download',REVEAL='.result,.warn,.card,#candCard',STATUS='[role=status],[aria-live]',seen=new WeakMap();
-const statusEl=n=>{const el=n.nodeType===1?n:n.parentElement;return el&&el.closest(STATUS)};
-new MutationObserver(list=>{const now=performance.now(),touched=new Set();for(const m of list){const el=m.target;
+new MutationObserver(list=>{budget=8;const now=performance.now(),touched=new Set();for(const m of list){const el=m.target;
 if(m.type==='attributes'){if(el.nodeType!==1)continue;const a=m.attributeName;
-if(a==='hidden'&&m.oldValue!==null&&!el.hidden){if(el.matches('.err'))play(el,'mt-shake');else if(el.matches(DONE))play(el,'mt-pop');else if(el.matches(REVEAL))play(el,'mt-in')}
-else if(a==='class'){const old=' '+(m.oldValue||'')+' ';if((el.classList.contains('error')&&!old.includes(' error '))||(el.classList.contains('bad')&&!old.includes(' bad ')))play(el,'mt-shake')}
-else if(a==='disabled'&&m.oldValue!==null&&!el.disabled&&el.matches(DONE))play(el,'mt-pop');else if(a==='href'&&m.oldValue===null&&el.matches('a.save'))play(el,'mt-pop')}
-else{const s=statusEl(el);if(s&&!s.hidden&&!s.classList.contains('toast'))touched.add(s)}}
+if(a==='hidden'){if(m.oldValue!==null&&!el.hidden){if(el.matches('.err'))play(el,'shake');else if(el.matches(DONE))play(el,'pop');else if(el.matches(REVEAL))play(el,'in')}}
+else if(a==='class'){const old=' '+(m.oldValue||'')+' ';if((el.classList.contains('error')&&!old.includes(' error '))||(el.classList.contains('bad')&&!old.includes(' bad ')))play(el,'shake')}
+else if(a==='disabled'){if(m.oldValue!==null&&!el.disabled&&el.matches(DONE))play(el,'pop')}
+else if(a==='href'&&m.oldValue===null&&el.matches('a.save'))play(el,'pop')}
+else{const n=el.nodeType===1?el:el.parentElement,s=n&&n.closest(STATUS);if(s&&!s.hidden&&!s.classList.contains('toast'))touched.add(s)}}
 /* 진행률처럼 연속으로 바뀌는 문구는 건너뛰고, 띄엄띄엄 바뀌는 안내 문구만 부드럽게 갱신한다. */
-for(const s of touched){const last=seen.get(s)||0;seen.set(s,now);if(now-last<1500||!s.textContent.trim())continue;play(s,s.classList.contains('error')?'mt-shake':'mt-fade')}
+for(const s of touched){const last=seen.get(s)||0;seen.set(s,now);if(now-last>=1500&&s.textContent.trim())play(s,s.classList.contains('error')?'shake':'fade')}
 }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeOldValue:true,attributeFilter:['hidden','class','disabled','href']});
-document.addEventListener('change',e=>{const t=e.target;if(t instanceof HTMLInputElement&&(t.type==='checkbox'||t.type==='radio'))play(t,'mt-tick')},true)})();
+document.addEventListener('change',e=>{const t=e.target;if(t instanceof HTMLInputElement&&(t.type==='checkbox'||t.type==='radio')){budget=1;play(t,'tick')}},true);
+budget=8;document.querySelectorAll('.item-grid>.item-card').forEach((c,i)=>play(c,'in',Math.min(i,4)*30))})();
 </script></body></html>
