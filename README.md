@@ -8,7 +8,7 @@
 | `webp-converter.html` | 이미지(WebP·JPEG·PNG/APNG·GIF·BMP) → PNG/GIF |
 | `image-vertical-merger.html` | 이미지 세로 병합(PNG) |
 | `mp4.html` | 동영상·애니메이션 WebP → MP4, 자막 합성(libass) |
-| `image-numbering.html` | 폴더별 이미지 일련번호 ZIP |
+| `image-numbering.html` | 폴더·ZIP별 이미지 일련번호 ZIP(ZIP은 하위 폴더 포함) |
 | `m3u8-mp4.html` | m3u8(HLS) → MP4(재인코딩 없음) |
 | `zip-pdf.html` | 이미지 ZIP → PDF(ZIP마다 1개, 원본 크기·화질, JPEG 재압축 없음) |
 
@@ -18,6 +18,10 @@
 - `libass/*.b64.txt`: MP4 Converter의 자막 엔진(libass-wasm 4.1.0). 온라인 페이지는 필요할 때 이 파일을 불러옵니다.
 - `ffmpeg/`: MP4 Converter 소프트웨어 변환용 워커·래퍼(@ffmpeg/core 0.12.10). wasm 본체는 CDN에서 받아 SHA-256으로 검증합니다.
 - **MP4 Converter 오프라인 파일**(`mp4-offline.html`)은 저장소에 따로 두지 않습니다. 메인 화면의 ↓ 버튼을 누르면 `mp4.html`과 `libass/*.b64.txt`를 합쳐 브라우저에서 바로 만들어 저장합니다. 따라서 `mp4.html`만 고치면 오프라인 파일에도 자동 반영됩니다.
+
+## 공통 블록
+
+- `<script id="mt-zip">`(ZIP 읽기: 저장·deflate, ZIP64, UTF-8/CP949 파일명)는 **`zip-pdf.html`에서만 고치고** `python scripts/motion_sync.py`로 `image-numbering.html`에 복사합니다.
 
 ## 모션 레이어(마이크로 인터랙션)
 

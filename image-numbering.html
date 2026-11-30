@@ -4,7 +4,7 @@
   <meta charset="utf-8"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png"><link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png"><link rel="icon" type="image/x-icon" sizes="32x32 48x48" href="favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Image Numbering · Media Tools</title>
-  <style>:root{color-scheme:light;color:#22252b;--accent:#2468e7;--muted:#626872;--line:#e8eaee;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,Apple SD Gothic Neo,Pretendard,Noto Sans KR,Malgun Gothic,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:800px;margin:0 auto;padding:48px 20px 60px}:is(button,a):focus-visible{outline-offset:3px;outline:3px solid #4586fb}header{margin-bottom:22px}h1{letter-spacing:-.06em;margin:0;font-size:clamp(1.65rem,5vw,2.25rem)}.drop{text-align:center;background:#f5f8ff;border:2px dashed #9ab9ef;border-radius:12px;padding:22px 14px}.drop.active{border-color:var(--accent);background:#e6efff}.drop strong{font-size:1.05rem}.drop p,.hint,.status{color:var(--muted);font-size:.88rem;line-height:1.65}.drop p{margin:6px 0 14px}button{font:inherit;color:#22252b;cursor:pointer;background:#fff;border:1px solid #d6dbe2;border-radius:8px;padding:8px 13px;font-weight:700}button:hover:not(:disabled){border-color:var(--accent);background:#e6efff}button:disabled{opacity:.55;cursor:default}h2{margin:0;font-size:1.08rem}.total{color:var(--accent);text-align:right;font-size:.88rem;font-weight:700}.hint{margin:6px 0 12px}ol{margin:0;padding:0;list-style:none}li{border-top:1px solid var(--line);grid-template-columns:2.2rem minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;display:grid}.index{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}.folder-name{overflow-wrap:anywhere;display:block}.folder-detail{color:var(--muted);margin-top:4px;font-size:.85rem;display:block}.controls{gap:5px;display:flex}.controls button{min-width:36px;padding:6px 8px;font-size:.82rem}.status{overflow-wrap:anywhere;flex:200px;margin:0}.status.error{color:#a02c26}progress{width:100%;height:8px;accent-color:var(--accent)}@media (width<=520px){main{padding:20px 12px 32px}li{grid-template-columns:1.4rem minmax(0,1fr)}.controls{grid-column:2}}#drop.file-picker{box-sizing:border-box;color:#22252b;width:100%;min-height:166px;font:inherit;text-align:center;box-shadow:none;cursor:pointer;background:#fafbfc;border:1px dashed #cdd5df;border-radius:18px;place-items:center;margin:0 0 16px;padding:20px;transition:background-color .12s,border-color .12s;display:grid;position:relative}#drop.file-picker strong{pointer-events:none;font-size:16px;font-weight:700}#drop.file-picker:is(.drag,.active),#drop.file-picker:hover:not(:disabled):not(:has(input:disabled)){background:#e6efff;border-color:#3478f6}#drop.file-picker:focus-visible,#drop.file-picker:has(input:focus-visible){outline-offset:3px;outline:2px solid #3478f6}#drop.file-picker:disabled,#drop.file-picker:has(input:disabled){opacity:.4;cursor:not-allowed}#drop.file-picker>input[type=file]{opacity:0;width:100%;max-width:none;height:100%;cursor:inherit;margin:0;position:absolute;inset:0}@media (width<=760px){#drop.file-picker{min-height:140px;padding:16px}}@media (prefers-reduced-motion:reduce){#drop.file-picker{transition:none}}.work-card{background:#fff;border:1px solid #e4e6ea;border-radius:22px;min-width:0;padding:0;display:block}.work-card [hidden]{display:none}.work-head{border-bottom:1px solid #e4e6ea;justify-items:center;gap:20px;padding:20px 24px;display:grid}.work-head h2{align-items:center;gap:10px;margin:0;font-size:17px;display:flex}.work-count{color:#646a74;background:#f0f1f3;border-radius:8px;padding:4px 8px;font-size:13px;font-weight:650;display:inline-block}.work-controls{flex-wrap:wrap;justify-content:center;gap:12px;display:flex}.work-state{padding:20px 24px 0}.work-state #status{color:#646a74;overflow-wrap:anywhere;margin:0;font-size:14px;line-height:1.55}.work-state #status.error{color:#a02c26}.work-state progress{appearance:none;color:#3478f6;background:#eef0f2;border:0;border-radius:99px;width:100%;height:6px;margin:12px 0 0;display:block;overflow:hidden}.work-state progress::-webkit-progress-bar{background:#eef0f2}.work-state progress::-webkit-progress-value{background:#3478f6}.work-state progress::-moz-progress-bar{background:#3478f6}.work-content{padding:0 24px 20px}.work-content video,.work-content canvas{max-width:100%;margin:12px auto 0;display:block}.work-footer{border-top:1px solid #e4e6ea;flex-wrap:wrap;gap:12px;padding:20px 24px;display:flex}.work-footer>:is(button,a){text-align:center;flex:110px}.work-controls button,.work-footer>:is(button,a){color:#22252b;min-height:42px;font:inherit;cursor:pointer;background:#fafbfc;border:1px solid #cdd5df;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:650;text-decoration:none}.work-controls button:hover:not(:disabled),.work-footer>:is(button,a):hover:not(:disabled){background:#e6efff;border-color:#3478f6}.work-card button:disabled{opacity:.42;cursor:not-allowed}@media (width<=760px){.work-card{padding:0}}main{width:100%;max-width:1280px;padding:30px 42px 42px}main>header{margin:0 0 28px}main>header h1{font-size:clamp(28px,4vw,44px);font-weight:750;line-height:1.12}#folder-hint{margin:16px 0 12px}@media (width<=760px){main{padding:18px 16px 30px}main>header{margin-bottom:22px}}.media-title-row{justify-content:space-between;align-items:center;gap:12px;display:flex}.media-title-row h1{overflow-wrap:anywhere;min-width:0}.media-home{box-sizing:border-box;border:1px solid var(--line,#e4e6ea);background:var(--panel,#fff);width:44px;height:44px;color:inherit;border-radius:13px;flex:none;place-items:center;text-decoration:none;display:inline-grid}.media-home:hover{color:#2468e7;background:#e6efff;border-color:#3478f6}.media-home:focus-visible{outline-offset:3px;outline:2px solid #3478f6}.media-home[hidden]{display:none}</style>
+  <style>:root{color-scheme:light;color:#22252b;--accent:#2468e7;--muted:#626872;--line:#e8eaee;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,Apple SD Gothic Neo,Pretendard,Noto Sans KR,Malgun Gothic,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:800px;margin:0 auto;padding:48px 20px 60px}:is(button,a):focus-visible{outline-offset:3px;outline:3px solid #4586fb}header{margin-bottom:22px}h1{letter-spacing:-.06em;margin:0;font-size:clamp(1.65rem,5vw,2.25rem)}.drop{text-align:center;background:#f5f8ff;border:2px dashed #9ab9ef;border-radius:12px;padding:22px 14px}.drop.active{border-color:var(--accent);background:#e6efff}.drop strong{font-size:1.05rem}.drop p,.hint,.status{color:var(--muted);font-size:.88rem;line-height:1.65}.drop p{margin:6px 0 14px}button{font:inherit;color:#22252b;cursor:pointer;background:#fff;border:1px solid #d6dbe2;border-radius:8px;padding:8px 13px;font-weight:700}button:hover:not(:disabled){border-color:var(--accent);background:#e6efff}button:disabled{opacity:.55;cursor:default}h2{margin:0;font-size:1.08rem}.total{color:var(--accent);text-align:right;font-size:.88rem;font-weight:700}.hint{margin:6px 0 12px}ol{margin:0;padding:0;list-style:none}li{border-top:1px solid var(--line);grid-template-columns:2.2rem minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;display:grid}.index{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}.folder-name{overflow-wrap:anywhere;display:block}.folder-detail{color:var(--muted);margin-top:4px;font-size:.85rem;display:block}.controls{gap:5px;display:flex}.controls button{min-width:36px;padding:6px 8px;font-size:.82rem}.status{overflow-wrap:anywhere;flex:200px;margin:0}.status.error{color:#a02c26}progress{width:100%;height:8px;accent-color:var(--accent)}@media (width<=520px){main{padding:20px 12px 32px}li{grid-template-columns:1.4rem minmax(0,1fr)}.controls{grid-column:2}}#drop.file-picker{box-sizing:border-box;color:#22252b;width:100%;min-height:166px;font:inherit;text-align:center;box-shadow:none;cursor:pointer;background:#fafbfc;border:1px dashed #cdd5df;border-radius:18px;place-items:center;margin:0 0 16px;padding:20px;transition:background-color .12s,border-color .12s;display:grid;position:relative}#drop.file-picker strong{pointer-events:none;font-size:16px;font-weight:700}#drop.file-picker:is(.drag,.active),#drop.file-picker:hover:not(:disabled):not(:has(input:disabled)){background:#e6efff;border-color:#3478f6}#drop.file-picker:focus-visible,#drop.file-picker:has(input:focus-visible){outline-offset:3px;outline:2px solid #3478f6}#drop.file-picker:disabled,#drop.file-picker:has(input:disabled){opacity:.4;cursor:not-allowed}#drop.file-picker>input[type=file]{opacity:0;width:100%;max-width:none;height:100%;cursor:inherit;margin:0;position:absolute;inset:0}@media (width<=760px){#drop.file-picker{min-height:140px;padding:16px}}@media (prefers-reduced-motion:reduce){#drop.file-picker{transition:none}}.work-card{background:#fff;border:1px solid #e4e6ea;border-radius:22px;min-width:0;padding:0;display:block}.work-card [hidden]{display:none}.work-head{border-bottom:1px solid #e4e6ea;justify-items:center;gap:20px;padding:20px 24px;display:grid}.work-head h2{align-items:center;gap:10px;margin:0;font-size:17px;display:flex}.work-count{color:#646a74;background:#f0f1f3;border-radius:8px;padding:4px 8px;font-size:13px;font-weight:650;display:inline-block}.work-controls{flex-wrap:wrap;justify-content:center;gap:12px;display:flex}.work-state{padding:20px 24px 0}.work-state #status{color:#646a74;overflow-wrap:anywhere;margin:0;font-size:14px;line-height:1.55}.work-state #status.error{color:#a02c26}.work-state progress{appearance:none;color:#3478f6;background:#eef0f2;border:0;border-radius:99px;width:100%;height:6px;margin:12px 0 0;display:block;overflow:hidden}.work-state progress::-webkit-progress-bar{background:#eef0f2}.work-state progress::-webkit-progress-value{background:#3478f6}.work-state progress::-moz-progress-bar{background:#3478f6}.work-content{padding:0 24px 20px}.work-content video,.work-content canvas{max-width:100%;margin:12px auto 0;display:block}.work-footer{border-top:1px solid #e4e6ea;flex-wrap:wrap;gap:12px;padding:20px 24px;display:flex}.work-footer>:is(button,a){text-align:center;flex:110px}.work-controls button,.work-footer>:is(button,a){color:#22252b;min-height:42px;font:inherit;cursor:pointer;background:#fafbfc;border:1px solid #cdd5df;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:650;text-decoration:none}.work-controls button:hover:not(:disabled),.work-footer>:is(button,a):hover:not(:disabled){background:#e6efff;border-color:#3478f6}.work-card button:disabled{opacity:.42;cursor:not-allowed}@media (width<=760px){.work-card{padding:0}}main{width:100%;max-width:1280px;padding:30px 42px 42px}main>header{margin:0 0 28px}main>header h1{font-size:clamp(28px,4vw,44px);font-weight:750;line-height:1.12}#folder-hint{margin:16px 0 12px}@media (width<=760px){main{padding:18px 16px 30px}main>header{margin-bottom:22px}}.media-title-row{justify-content:space-between;align-items:center;gap:12px;display:flex}.media-title-row h1{overflow-wrap:anywhere;min-width:0}.media-home{box-sizing:border-box;border:1px solid var(--line,#e4e6ea);background:var(--panel,#fff);width:44px;height:44px;color:inherit;border-radius:13px;flex:none;place-items:center;text-decoration:none;display:inline-grid}.media-home:hover{color:#2468e7;background:#e6efff;border-color:#3478f6}.media-home:focus-visible{outline-offset:3px;outline:2px solid #3478f6}.media-home[hidden]{display:none}#drop.file-picker{cursor:default;align-content:center;gap:14px}#drop.file-picker[aria-disabled=true]{opacity:.4}#drop .pick-buttons{flex-wrap:wrap;justify-content:center;gap:10px;display:flex}#drop .pick-buttons button{min-height:44px;font:inherit;cursor:pointer;background:#fff;border:1px solid #cdd5df;border-radius:12px;padding:9px 16px;font-size:14px;font-weight:650}</style>
 
 
 
@@ -24,12 +24,14 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
       <div class="media-title-row"><h1>Image Numbering</h1><a class="media-home" href="index.html" aria-label="Media Tools 메인으로 이동" title="Media Tools 메인으로 이동"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M10 20v-6h4v6"/></svg></a></div>
     </header>
     <input id="picker" type="file" webkitdirectory multiple hidden>
-    <button id="drop" class="drop file-picker" type="button"><strong>폴더 선택</strong></button>
+    <input id="zip-picker" type="file" accept=".zip,.cbz,application/zip,application/x-zip-compressed" multiple hidden>
+    <div id="drop" class="drop file-picker" role="group" aria-label="폴더 또는 ZIP 추가"><strong>폴더 또는 ZIP을 끌어다 놓기</strong><div class="pick-buttons"><button id="pick-folder" type="button">폴더 선택</button><button id="pick-zip" type="button">ZIP 선택</button></div></div>
     <section class="work-card" aria-labelledby="numbering-title">
       <header class="work-head">
-        <h2 id="numbering-title">폴더 순서 <span id="total" class="work-count" aria-live="polite">0개</span></h2>
+        <h2 id="numbering-title">처리 순서 <span id="total" class="work-count" aria-live="polite">0개</span></h2>
         <div class="work-controls">
-          <button id="add-folder" type="button">＋ 추가</button>
+          <button id="add-folder" type="button">＋ 폴더</button>
+          <button id="add-zip" type="button">＋ ZIP</button>
           <button id="clear-folders" type="button" disabled>초기화</button>
         </div>
       </header>
@@ -38,7 +40,7 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
         <progress id="progress" aria-label="ZIP 만들기 진행률" max="100" value="0"></progress>
       </div>
       <div class="work-content">
-        <p id="folder-hint" class="hint" hidden>위에서부터 처리하며, 각 폴더에서는 파일명 순서로 정렬합니다. 하위 폴더는 제외됩니다.</p>
+        <p id="folder-hint" class="hint" hidden>위에서부터 처리합니다. 폴더는 바로 들어 있는 이미지만 파일명 순서로, ZIP은 하위 폴더까지 경로·파일명 순서로 넣습니다.</p>
         <ol id="folders" role="list"></ol>
       </div>
       <div class="work-footer">
@@ -46,6 +48,127 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
       </div>
     </section>
   </main>
+<script id="mt-zip">/* Media Tools 공통 ZIP 읽기(원본: zip-pdf.html, 동기화: scripts/motion_sync.py). 저장(0)·deflate(8), ZIP64, UTF-8/CP949 파일명 지원. */
+"use strict";
+const MtZip = (() => {
+  const segmentCompare = new Intl.Collator("ko", { numeric: true, sensitivity: "base" }).compare;
+  const utf8 = new TextDecoder("utf-8");
+  const utf8Strict = new TextDecoder("utf-8", { fatal: true });
+  const legacy = (() => { try { return new TextDecoder("euc-kr"); } catch { return utf8; } })();
+  const decodeName = (bytes, utf8Flag) => {
+    if (utf8Flag) return utf8.decode(bytes);
+    try { return utf8Strict.decode(bytes); } catch { return legacy.decode(bytes); }
+  };
+  const u64 = (view, offset) => view.getUint32(offset, true) + view.getUint32(offset + 4, true) * 0x100000000;
+  const dosTime = (time, date) => {
+    const value = new Date(1980 + (date >> 9), ((date >> 5) & 15) - 1, date & 31, time >> 11, (time >> 5) & 63, (time & 31) * 2).getTime();
+    return Number.isFinite(value) ? value : Date.now();
+  };
+
+  async function readDirectory(file) {
+    const tailSize = Math.min(file.size, 65535 + 22 + 20);
+    const tail = new DataView(await file.slice(file.size - tailSize).arrayBuffer());
+    let end = -1;
+    for (let i = tailSize - 22; i >= 0; i--) {
+      if (tail.getUint32(i, true) === 0x06054b50) { end = i; break; }
+    }
+    if (end < 0) throw new Error("ZIP 형식이 아니거나 손상된 파일입니다.");
+    let count = tail.getUint16(end + 10, true);
+    let size = tail.getUint32(end + 12, true);
+    let offset = tail.getUint32(end + 16, true);
+    if ((count === 0xffff || size === 0xffffffff || offset === 0xffffffff) && end >= 20
+        && tail.getUint32(end - 20, true) === 0x07064b50) {
+      const zip64At = u64(tail, end - 20 + 8);
+      const zip64 = new DataView(await file.slice(zip64At, zip64At + 56).arrayBuffer());
+      if (zip64.getUint32(0, true) !== 0x06064b50) throw new Error("ZIP64 정보를 읽을 수 없습니다.");
+      count = u64(zip64, 32);
+      size = u64(zip64, 40);
+      offset = u64(zip64, 48);
+    }
+    if (offset + size > file.size) throw new Error("ZIP 목록 위치가 올바르지 않습니다. 파일이 잘렸을 수 있습니다.");
+    const directory = new DataView(await file.slice(offset, offset + size).arrayBuffer());
+    const entries = [];
+    let at = 0;
+    for (let index = 0; index < count && at + 46 <= directory.byteLength; index++) {
+      if (directory.getUint32(at, true) !== 0x02014b50) throw new Error("ZIP 목록이 손상되었습니다.");
+      const flags = directory.getUint16(at + 8, true);
+      const method = directory.getUint16(at + 10, true);
+      const modified = dosTime(directory.getUint16(at + 12, true), directory.getUint16(at + 14, true));
+      let compressedSize = directory.getUint32(at + 20, true);
+      let originalSize = directory.getUint32(at + 24, true);
+      const nameLength = directory.getUint16(at + 28, true);
+      const extraLength = directory.getUint16(at + 30, true);
+      const commentLength = directory.getUint16(at + 32, true);
+      let localOffset = directory.getUint32(at + 42, true);
+      let name = decodeName(new Uint8Array(directory.buffer, at + 46, nameLength), (flags & 0x800) !== 0);
+      let extra = at + 46 + nameLength;
+      const extraEnd = extra + extraLength;
+      while (extra + 4 <= extraEnd) {
+        const id = directory.getUint16(extra, true);
+        const length = directory.getUint16(extra + 2, true);
+        let field = extra + 4;
+        if (id === 0x0001) {
+          if (originalSize === 0xffffffff) { originalSize = u64(directory, field); field += 8; }
+          if (compressedSize === 0xffffffff) { compressedSize = u64(directory, field); field += 8; }
+          if (localOffset === 0xffffffff) localOffset = u64(directory, field);
+        } else if (id === 0x7075 && length > 5 && !(flags & 0x800)) {
+          name = utf8.decode(new Uint8Array(directory.buffer, extra + 9, length - 5));
+        }
+        extra += 4 + length;
+      }
+      at = extraEnd + commentLength;
+      if (!name.endsWith("/") && !name.endsWith("\\")) {
+        entries.push({ name: name.replace(/\\/g, "/"), flags, method, modified, compressedSize, originalSize, localOffset });
+      }
+    }
+    return entries;
+  }
+
+  // 암호가 걸렸거나 저장·deflate 외 방식이면 읽을 수 없다.
+  const readable = entry => !(entry.flags & 1) && (entry.method === 0 || entry.method === 8);
+
+  // 저장 방식은 원본 ZIP의 조각(Blob)을 그대로 돌려주므로 메모리에 올리지 않는다.
+  async function entryBlob(file, entry) {
+    if (entry.flags & 1) throw new Error("암호가 걸린 파일입니다.");
+    if (!readable(entry)) throw new Error("지원하지 않는 압축 방식입니다.");
+    const header = new DataView(await file.slice(entry.localOffset, entry.localOffset + 30).arrayBuffer());
+    if (header.byteLength < 30 || header.getUint32(0, true) !== 0x04034b50) throw new Error("파일 머리말이 손상되었습니다.");
+    const start = entry.localOffset + 30 + header.getUint16(26, true) + header.getUint16(28, true);
+    const data = file.slice(start, start + entry.compressedSize);
+    const blob = entry.method === 0 ? data
+      : await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+    if (blob.size !== entry.originalSize) throw new Error("압축 해제 크기가 맞지 않습니다.");
+    return blob;
+  }
+
+  async function readEntry(file, entry) {
+    return new Uint8Array(await (await entryBlob(file, entry)).arrayBuffer());
+  }
+
+  function isJunk(path) {
+    const parts = path.split("/");
+    const base = parts[parts.length - 1];
+    return parts.includes("__MACOSX") || base.startsWith(".") || /^(thumbs\.db|desktop\.ini)$/i.test(base);
+  }
+
+  // 경로를 단계별로 비교하고(1, 2, 10 순서), 같은 위치에서는 파일을 폴더보다 먼저 둔다.
+  function comparePaths(left, right) {
+    const a = left.split("/"), b = right.split("/");
+    for (let i = 0; i < Math.min(a.length, b.length); i++) {
+      const aFile = i === a.length - 1, bFile = i === b.length - 1;
+      if (aFile !== bFile) return aFile ? -1 : 1;
+      const order = segmentCompare(a[i], b[i]) || (a[i] < b[i] ? -1 : a[i] > b[i] ? 1 : 0);
+      if (order) return order;
+    }
+    return a.length - b.length;
+  }
+
+  const isZipFile = file => /\.(zip|cbz)$/i.test(file.name) || /zip/i.test(file.type);
+  const supported = typeof DecompressionStream === "function";
+
+  return { readDirectory, readable, entryBlob, readEntry, isJunk, comparePaths, isZipFile, supported };
+})();
+</script>
   <script>
     "use strict";
 
@@ -82,6 +205,18 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
         || (left.name < right.name ? -1 : Number(left.name > right.name)));
     }
 
+    // ZIP 안 이미지는 미리 풀지 않고 위치만 기억했다가 저장할 때 하나씩 꺼낸다.
+    async function zipImages(zip) {
+      const entries = await MtZip.readDirectory(zip);
+      return entries.filter(entry => !MtZip.isJunk(entry.name) && MtZip.readable(entry)
+          && imageExtensions.has(extensionOf({ name: entry.name }).toLowerCase()))
+        .sort((left, right) => MtZip.comparePaths(left.name, right.name))
+        .map(entry => ({
+          name: entry.name.split("/").pop(), size: entry.originalSize, lastModified: entry.modified,
+          type: "", zip, entry
+        }));
+    }
+
     function planImages(folders) {
       return folders.flatMap(folder => folder.files).map((file, index) => ({
         file,
@@ -99,7 +234,7 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
       ];
     }
 
-    async function zipPayload(file) {
+    async function zipPayload(file, extension) {
       let crc = 0xffffffff;
       const checksum = new TransformStream({
         transform(chunk, controller) {
@@ -108,7 +243,7 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
         }
       });
       let compression;
-      if (compressibleExtensions.has(extensionOf(file).toLowerCase())) {
+      if (compressibleExtensions.has(extension.toLowerCase())) {
         try {
           compression = new CompressionStream("deflate-raw");
         } catch {
@@ -144,7 +279,8 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
       const directory = [];
       let offset = 0;
       for (const [index, { filename, file }] of records.entries()) {
-        const { data, method, crc } = await zipPayload(file);
+        const source = file.zip ? await MtZip.entryBlob(file.zip, file.entry) : file;
+        const { data, method, crc } = await zipPayload(source, extensionOf(file));
         const [date, time] = dosTimestamp(file.lastModified);
         const local = new DataView(new ArrayBuffer(30));
         local.setUint32(0, 0x04034b50, true);
@@ -185,6 +321,10 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
     const total = document.querySelector("#total");
     const list = document.querySelector("#folders");
     const addFolder = document.querySelector("#add-folder");
+    const addZip = document.querySelector("#add-zip");
+    const zipPicker = document.querySelector("#zip-picker");
+    const pickFolder = document.querySelector("#pick-folder");
+    const pickZip = document.querySelector("#pick-zip");
     const clearFolders = document.querySelector("#clear-folders");
     const folderHint = document.querySelector("#folder-hint");
     const folders = [];
@@ -240,11 +380,11 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
         list.append(row);
       }
       total.textContent = `${folders.length}개 · ${count}장`;
-      addFolder.disabled = busy;
+      addFolder.disabled = addZip.disabled = pickFolder.disabled = pickZip.disabled = busy;
       clearFolders.disabled = busy || folders.length === 0;
       folderHint.hidden = folders.length === 0;
       download.disabled = busy || count === 0 || count > limit;
-      drop.disabled = busy;
+      drop.setAttribute("aria-disabled", String(busy));
       return count;
     }
 
@@ -263,23 +403,34 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
       const index = folders.findIndex(folder => folder.id === Number(id));
       const [folder] = folders.splice(index, 1);
       if (action !== "remove") folders.splice(index + (action === "up" ? -1 : 1), 0, folder);
-      announceCount(render(), action === "remove" ? `${folder.name} 폴더를 제거했습니다.` : "폴더 순서를 변경했습니다.");
+      announceCount(render(), action === "remove" ? `${folder.name}을(를) 제거했습니다.` : "순서를 변경했습니다.");
       const focusId = action === "remove" ? folders[Math.min(index, folders.length - 1)]?.id : id;
       const buttons = [...list.querySelectorAll(`button[data-id="${focusId}"]:enabled`)];
-      (buttons.find(item => item.dataset.action === action) || buttons[0] || add).focus();
+      (buttons.find(item => item.dataset.action === action) || buttons[0] || addFolder).focus();
     });
 
     async function addFolders(readFolders) {
       if (busy) return;
       busy = true;
       render();
-      announce("폴더를 읽는 중입니다.");
+      announce("폴더·ZIP을 읽는 중입니다.");
       try {
         const { candidates, skipped } = await readFolders();
         let added = 0;
         let ignored = skipped;
+        const broken = [];
         for (const candidate of candidates) {
-          const files = orderedImages(candidate.files);
+          let files;
+          if (candidate.zip) {
+            try {
+              files = await zipImages(candidate.zip);
+            } catch {
+              broken.push(candidate.name);
+              continue;
+            }
+          } else {
+            files = orderedImages(candidate.files);
+          }
           if (files.length) {
             folders.push({ id: nextId++, name: candidate.name, files });
             added++;
@@ -287,10 +438,13 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
             ignored++;
           }
         }
-        const message = added
-          ? `${added}개 폴더를 추가했습니다.` + (ignored ? ` 추가할 이미지가 없는 항목 ${ignored}개를 건너뛰었습니다.` : "")
-          : "추가할 이미지가 없습니다. 이미지가 바로 들어 있는 폴더를 선택해 주세요.";
-        announceCount(render(), message);
+        const notes = (ignored ? ` 추가할 이미지가 없는 항목 ${ignored}개를 건너뛰었습니다.` : "")
+          + (broken.length ? ` 읽을 수 없는 ZIP ${broken.length}개(${broken.join(", ")})를 건너뛰었습니다.` : "");
+        if (added) {
+          announceCount(render(), `${added}개 항목을 추가했습니다.` + notes);
+        } else {
+          announce("추가할 이미지가 없습니다. 이미지가 바로 들어 있는 폴더나 이미지가 든 ZIP을 선택해 주세요." + notes, true);
+        }
       } catch (error) {
         announce(`폴더를 읽을 수 없습니다. ${error.message}`, true);
       } finally {
@@ -299,8 +453,17 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
       }
     }
 
-    drop.addEventListener("click", () => picker.click());
+    pickFolder.addEventListener("click", () => picker.click());
     addFolder.addEventListener("click", () => picker.click());
+    pickZip.addEventListener("click", () => zipPicker.click());
+    addZip.addEventListener("click", () => zipPicker.click());
+    zipPicker.addEventListener("change", () => {
+      const files = [...zipPicker.files];
+      zipPicker.value = "";
+      if (!files.length) return;
+      const zips = files.filter(MtZip.isZipFile);
+      void addFolders(() => ({ candidates: zips.map(zip => ({ name: zip.name, zip })), skipped: files.length - zips.length }));
+    });
     clearFolders.addEventListener("click", () => {
       if (busy) return;
       folders.length = 0;
@@ -360,15 +523,23 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
       drop.classList.remove("active");
       if (busy) return;
       const items = [...event.dataTransfer.items].filter(item => item.kind === "file");
-      const directories = items.map(item => item.webkitGetAsEntry?.()).filter(entry => entry?.isDirectory);
-      if (!directories.length) {
-        announce("폴더를 끌어다 놓거나 ‘폴더 선택’ 버튼을 사용해 주세요.", true);
+      // getAsFile·webkitGetAsEntry는 drop 이벤트 안에서만 쓸 수 있으므로 먼저 모두 꺼내 둔다.
+      const sources = items.map(item => {
+        const entry = item.webkitGetAsEntry?.();
+        if (entry?.isDirectory) return { directory: entry };
+        const file = item.getAsFile();
+        return file && MtZip.isZipFile(file) ? { zip: file } : null;
+      }).filter(Boolean);
+      if (!sources.length) {
+        announce("폴더나 ZIP을 끌어다 놓거나 ‘폴더 선택’·‘ZIP 선택’ 버튼을 사용해 주세요.", true);
         return;
       }
       void addFolders(async () => {
         const candidates = [];
-        for (const directory of directories) candidates.push(await readDirectory(directory));
-        return { candidates, skipped: items.length - directories.length };
+        for (const source of sources) {
+          candidates.push(source.directory ? await readDirectory(source.directory) : { name: source.zip.name, zip: source.zip });
+        }
+        return { candidates, skipped: items.length - sources.length };
       });
     });
 
