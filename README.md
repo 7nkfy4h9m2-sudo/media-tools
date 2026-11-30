@@ -10,6 +10,7 @@
 | `mp4.html` | 동영상·애니메이션 WebP → MP4, 자막 합성(libass) |
 | `image-numbering.html` | 폴더별 이미지 일련번호 ZIP |
 | `m3u8-mp4.html` | m3u8(HLS) → MP4(재인코딩 없음) |
+| `zip-pdf.html` | 이미지 ZIP → PDF(ZIP마다 1개, 원본 크기·화질, JPEG 재압축 없음) |
 
 ## 구조
 

@@ -11,7 +11,7 @@ import pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = 'index.html'
 PAGES = ['webp-converter.html', 'image-vertical-merger.html', 'mp4.html',
-         'image-numbering.html', 'm3u8-mp4.html']
+         'image-numbering.html', 'm3u8-mp4.html', 'zip-pdf.html']
 BLOCKS = [(r'<style id="mt-motion">.*?</style>', '</head>'),
           (r'<script id="mt-motion-js">.*?</script>', '</body>')]
 

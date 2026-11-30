@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png"><link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png"><link rel="icon" type="image/x-icon" sizes="32x32 48x48" href="favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZIP to PDF · Media Tools</title>
+  <style>:root{color-scheme:light;color:#22252b;--accent:#2468e7;--muted:#626872;--line:#e8eaee;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,Apple SD Gothic Neo,Pretendard,Noto Sans KR,Malgun Gothic,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:800px;margin:0 auto;padding:48px 20px 60px}:is(button,a):focus-visible{outline-offset:3px;outline:3px solid #4586fb}header{margin-bottom:22px}h1{letter-spacing:-.06em;margin:0;font-size:clamp(1.65rem,5vw,2.25rem)}.drop{text-align:center;background:#f5f8ff;border:2px dashed #9ab9ef;border-radius:12px;padding:22px 14px}.drop.active{border-color:var(--accent);background:#e6efff}.drop strong{font-size:1.05rem}.drop p,.hint,.status{color:var(--muted);font-size:.88rem;line-height:1.65}.drop p{margin:6px 0 14px}button{font:inherit;color:#22252b;cursor:pointer;background:#fff;border:1px solid #d6dbe2;border-radius:8px;padding:8px 13px;font-weight:700}button:hover:not(:disabled){border-color:var(--accent);background:#e6efff}button:disabled{opacity:.55;cursor:default}h2{margin:0;font-size:1.08rem}.total{color:var(--accent);text-align:right;font-size:.88rem;font-weight:700}.hint{margin:6px 0 12px}ol{margin:0;padding:0;list-style:none}li{border-top:1px solid var(--line);grid-template-columns:2.2rem minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;display:grid}.index{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}.folder-name{overflow-wrap:anywhere;display:block}.folder-detail{color:var(--muted);margin-top:4px;font-size:.85rem;display:block}.controls{gap:5px;display:flex}.controls button{min-width:36px;padding:6px 8px;font-size:.82rem}.status{overflow-wrap:anywhere;flex:200px;margin:0}.status.error{color:#a02c26}progress{width:100%;height:8px;accent-color:var(--accent)}@media (width<=520px){main{padding:20px 12px 32px}li{grid-template-columns:1.4rem minmax(0,1fr)}.controls{grid-column:2}}#drop.file-picker{box-sizing:border-box;color:#22252b;width:100%;min-height:166px;font:inherit;text-align:center;box-shadow:none;cursor:pointer;background:#fafbfc;border:1px dashed #cdd5df;border-radius:18px;place-items:center;margin:0 0 16px;padding:20px;transition:background-color .12s,border-color .12s;display:grid;position:relative}#drop.file-picker strong{pointer-events:none;font-size:16px;font-weight:700}#drop.file-picker:is(.drag,.active),#drop.file-picker:hover:not(:disabled):not(:has(input:disabled)){background:#e6efff;border-color:#3478f6}#drop.file-picker:focus-visible,#drop.file-picker:has(input:focus-visible){outline-offset:3px;outline:2px solid #3478f6}#drop.file-picker:disabled,#drop.file-picker:has(input:disabled){opacity:.4;cursor:not-allowed}#drop.file-picker>input[type=file]{opacity:0;width:100%;max-width:none;height:100%;cursor:inherit;margin:0;position:absolute;inset:0}@media (width<=760px){#drop.file-picker{min-height:140px;padding:16px}}@media (prefers-reduced-motion:reduce){#drop.file-picker{transition:none}}.work-card{background:#fff;border:1px solid #e4e6ea;border-radius:22px;min-width:0;padding:0;display:block}.work-card [hidden]{display:none}.work-head{border-bottom:1px solid #e4e6ea;justify-items:center;gap:20px;padding:20px 24px;display:grid}.work-head h2{align-items:center;gap:10px;margin:0;font-size:17px;display:flex}.work-count{color:#646a74;background:#f0f1f3;border-radius:8px;padding:4px 8px;font-size:13px;font-weight:650;display:inline-block}.work-controls{flex-wrap:wrap;justify-content:center;gap:12px;display:flex}.work-state{padding:20px 24px 0}.work-state #status{color:#646a74;overflow-wrap:anywhere;margin:0;font-size:14px;line-height:1.55}.work-state #status.error{color:#a02c26}.work-state progress{appearance:none;color:#3478f6;background:#eef0f2;border:0;border-radius:99px;width:100%;height:6px;margin:12px 0 0;display:block;overflow:hidden}.work-state progress::-webkit-progress-bar{background:#eef0f2}.work-state progress::-webkit-progress-value{background:#3478f6}.work-state progress::-moz-progress-bar{background:#3478f6}.work-content{padding:0 24px 20px}.work-content video,.work-content canvas{max-width:100%;margin:12px auto 0;display:block}.work-footer{border-top:1px solid #e4e6ea;flex-wrap:wrap;gap:12px;padding:20px 24px;display:flex}.work-footer>:is(button,a){text-align:center;flex:110px}.work-controls button,.work-footer>:is(button,a){color:#22252b;min-height:42px;font:inherit;cursor:pointer;background:#fafbfc;border:1px solid #cdd5df;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:650;text-decoration:none}.work-controls button:hover:not(:disabled),.work-footer>:is(button,a):hover:not(:disabled){background:#e6efff;border-color:#3478f6}.work-card button:disabled{opacity:.42;cursor:not-allowed}@media (width<=760px){.work-card{padding:0}}main{width:100%;max-width:1280px;padding:30px 42px 42px}main>header{margin:0 0 28px}main>header h1{font-size:clamp(28px,4vw,44px);font-weight:750;line-height:1.12}#folder-hint{margin:16px 0 12px}@media (width<=760px){main{padding:18px 16px 30px}main>header{margin-bottom:22px}}.media-title-row{justify-content:space-between;align-items:center;gap:12px;display:flex}.media-title-row h1{overflow-wrap:anywhere;min-width:0}.media-home{box-sizing:border-box;border:1px solid var(--line,#e4e6ea);background:var(--panel,#fff);width:44px;height:44px;color:inherit;border-radius:13px;flex:none;place-items:center;text-decoration:none;display:inline-grid}.media-home:hover{color:#2468e7;background:#e6efff;border-color:#3478f6}.media-home:focus-visible{outline-offset:3px;outline:2px solid #3478f6}.media-home[hidden]{display:none}</style>
+  <style>.zip-detail.error{color:#a02c26}.zip-actions{align-items:center;gap:6px;display:flex}.zip-actions :is(button,a.save){box-sizing:border-box;min-height:40px;border-radius:10px;padding:6px 13px;font-size:.85rem;font-weight:700;line-height:1.2}a.save{color:#22252b;background:#fafbfc;border:1px solid #cdd5df;align-items:center;text-decoration:none;display:inline-flex}a.save:hover{background:#e6efff;border-color:#3478f6}a.save:focus-visible{outline-offset:3px;outline:2px solid #3478f6}a.save[hidden]{display:none}li .index.done{color:#139984}li .index.failed{color:#a02c26}@media (width<=520px){.zip-actions{grid-column:2}}</style>
+<style id="mt-motion">/* Media Tools motion layer v2 — 7개 페이지 공통(원본: index.html, 동기화: scripts/motion_sync.py). 01 버튼 프레스만 CSS로, 나머지는 아래 스크립트가 담당. */
+@media (prefers-reduced-motion:no-preference){
+button:not(.drop),a.item-action,a.download,a.save,a.primary,a.btn{transition-property:background-color,border-color,box-shadow,color,opacity,transform;transition-duration:.14s;transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+button:not(.drop):not(:disabled):active,a.item-action:active,a.download:active,a.save[href]:active,a.primary:active,a.btn:active{transform:scale(.97)}
+input[type=file]::file-selector-button{transition:background-color .14s,border-color .14s,transform .14s}
+input[type=file]::file-selector-button:active{transform:scale(.97)}
+.fill,#bar{transition:width .25s cubic-bezier(.2,.8,.2,1)}
+}
+</style></head>
+<body>
+  <main>
+    <header>
+      <div class="media-title-row"><h1>ZIP to PDF</h1><a class="media-home" href="index.html" aria-label="Media Tools 메인으로 이동" title="Media Tools 메인으로 이동"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M10 20v-6h4v6"/></svg></a></div>
+    </header>
+    <input id="picker" type="file" accept=".zip,.cbz,application/zip,application/x-zip-compressed" multiple hidden>
+    <button id="drop" class="drop file-picker" type="button"><strong>ZIP 선택</strong></button>
+    <section class="work-card" aria-labelledby="zip-title">
+      <header class="work-head">
+        <h2 id="zip-title">ZIP 목록 <span id="total" class="work-count" aria-live="polite">0개</span></h2>
+        <div class="work-controls">
+          <button id="add-zip" type="button">＋ 추가</button>
+          <button id="clear-zips" type="button" disabled>초기화</button>
+        </div>
+      </header>
+      <div class="work-state">
+        <p id="status" role="status"></p>
+        <progress id="progress" aria-label="PDF 만들기 진행률" max="100" value="0"></progress>
+      </div>
+      <div class="work-content">
+        <p id="zip-hint" class="hint" hidden>ZIP마다 PDF 1개를 만듭니다. 하위 폴더까지 경로·파일명 순서(1, 2, 10…)로 정렬하고, 페이지는 이미지 원본 크기·원본 화질 그대로 넣습니다.</p>
+        <ol id="zips" role="list"></ol>
+      </div>
+      <div class="work-footer">
+        <button id="convert" type="button" disabled>PDF 만들기</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    "use strict";
+
+    /* ---------- ZIP 읽기 ---------- */
+
+    const imageExtensions = new Set(
+      "jpg jpeg jpe jfif pjpeg pjp png apng gif webp bmp dib avif ico cur tif tiff heic heif svg".split(" ")
+    );
+    const segmentCompare = new Intl.Collator("ko", { numeric: true, sensitivity: "base" }).compare;
+    const utf8Strict = new TextDecoder("utf-8", { fatal: true });
+    const legacyDecoder = (() => {
+      try { return new TextDecoder("euc-kr"); } catch { return new TextDecoder("utf-8"); }
+    })();
+
+    function decodeName(bytes, utf8Flag) {
+      if (utf8Flag) return new TextDecoder("utf-8").decode(bytes);
+      try { return utf8Strict.decode(bytes); } catch { return legacyDecoder.decode(bytes); }
+    }
+
+    function u64(view, offset) {
+      return view.getUint32(offset, true) + view.getUint32(offset + 4, true) * 0x100000000;
+    }
+
+    async function readZipDirectory(file) {
+      const tailSize = Math.min(file.size, 65535 + 22 + 20);
+      const tailStart = file.size - tailSize;
+      const tail = new DataView(await file.slice(tailStart).arrayBuffer());
+      let end = -1;
+      for (let i = tailSize - 22; i >= 0; i--) {
+        if (tail.getUint32(i, true) === 0x06054b50) { end = i; break; }
+      }
+      if (end < 0) throw new Error("ZIP 형식이 아니거나 손상된 파일입니다.");
+      let count = tail.getUint16(end + 10, true);
+      let size = tail.getUint32(end + 12, true);
+      let offset = tail.getUint32(end + 16, true);
+      if ((count === 0xffff || size === 0xffffffff || offset === 0xffffffff) && end >= 20
+          && tail.getUint32(end - 20, true) === 0x07064b50) {
+        const zip64At = u64(tail, end - 20 + 8);
+        const zip64 = new DataView(await file.slice(zip64At, zip64At + 56).arrayBuffer());
+        if (zip64.getUint32(0, true) !== 0x06064b50) throw new Error("ZIP64 정보를 읽을 수 없습니다.");
+        count = u64(zip64, 32);
+        size = u64(zip64, 40);
+        offset = u64(zip64, 48);
+      }
+      if (offset + size > file.size) throw new Error("ZIP 목록 위치가 올바르지 않습니다. 파일이 잘렸을 수 있습니다.");
+      const directory = new DataView(await file.slice(offset, offset + size).arrayBuffer());
+      const entries = [];
+      let at = 0;
+      for (let index = 0; index < count && at + 46 <= directory.byteLength; index++) {
+        if (directory.getUint32(at, true) !== 0x02014b50) throw new Error("ZIP 목록이 손상되었습니다.");
+        const flags = directory.getUint16(at + 8, true);
+        const method = directory.getUint16(at + 10, true);
+        let compressedSize = directory.getUint32(at + 20, true);
+        let originalSize = directory.getUint32(at + 24, true);
+        const nameLength = directory.getUint16(at + 28, true);
+        const extraLength = directory.getUint16(at + 30, true);
+        const commentLength = directory.getUint16(at + 32, true);
+        let localOffset = directory.getUint32(at + 42, true);
+        const nameBytes = new Uint8Array(directory.buffer, at + 46, nameLength);
+        let name = decodeName(nameBytes, (flags & 0x800) !== 0);
+        let extra = at + 46 + nameLength;
+        const extraEnd = extra + extraLength;
+        while (extra + 4 <= extraEnd) {
+          const id = directory.getUint16(extra, true);
+          const length = directory.getUint16(extra + 2, true);
+          let field = extra + 4;
+          if (id === 0x0001) {
+            if (originalSize === 0xffffffff) { originalSize = u64(directory, field); field += 8; }
+            if (compressedSize === 0xffffffff) { compressedSize = u64(directory, field); field += 8; }
+            if (localOffset === 0xffffffff) { localOffset = u64(directory, field); }
+          } else if (id === 0x7075 && length > 5 && !(flags & 0x800)) {
+            name = new TextDecoder("utf-8").decode(new Uint8Array(directory.buffer, extra + 9, length - 5));
+          }
+          extra += 4 + length;
+        }
+        at = extraEnd + commentLength;
+        const isDirectory = name.endsWith("/") || name.endsWith("\\");
+        if (!isDirectory) {
+          entries.push({ name: name.replace(/\\/g, "/"), flags, method, compressedSize, originalSize, localOffset });
+        }
+      }
+      return entries;
+    }
+
+    async function readZipEntry(file, entry) {
+      const header = new DataView(await file.slice(entry.localOffset, entry.localOffset + 30).arrayBuffer());
+      if (header.byteLength < 30 || header.getUint32(0, true) !== 0x04034b50) throw new Error("파일 머리말이 손상되었습니다.");
+      const start = entry.localOffset + 30 + header.getUint16(26, true) + header.getUint16(28, true);
+      const data = file.slice(start, start + entry.compressedSize);
+      let bytes;
+      if (entry.method === 0) {
+        bytes = new Uint8Array(await data.arrayBuffer());
+      } else {
+        bytes = new Uint8Array(await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+      }
+      if (bytes.length !== entry.originalSize) throw new Error("압축 해제 크기가 맞지 않습니다.");
+      return bytes;
+    }
+
+    function isJunk(path) {
+      const parts = path.split("/");
+      const base = parts[parts.length - 1];
+      return parts.some(part => part === "__MACOSX") || base.startsWith("._") || base.startsWith(".")
+        || /^(thumbs\.db|desktop\.ini)$/i.test(base);
+    }
+
+    function comparePaths(left, right) {
+      const a = left.split("/"), b = right.split("/");
+      // 같은 위치에서는 폴더보다 파일을 먼저 둔다.
+      for (let i = 0; i < Math.min(a.length, b.length); i++) {
+        const aFile = i === a.length - 1, bFile = i === b.length - 1;
+        if (aFile !== bFile) return aFile ? -1 : 1;
+        const order = segmentCompare(a[i], b[i]) || (a[i] < b[i] ? -1 : a[i] > b[i] ? 1 : 0);
+        if (order) return order;
+      }
+      return a.length - b.length;
+    }
+
+    function extensionOf(name) {
+      return (/\.([a-z0-9]+)$/i.exec(name)?.[1] || "").toLowerCase();
+    }
+
+    /* ---------- 이미지 준비 ---------- */
+
+    // JPEG는 재압축 없이 그대로 넣는다. PDF가 그대로 받을 수 없는 변형만 null을 돌려 비트맵 경로로 보낸다.
+    function inspectJpeg(bytes) {
+      if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      let at = 2, orientation = 1, adobe = false, frame = null;
+      while (at + 4 <= bytes.length) {
+        if (bytes[at] !== 0xff) return null;
+        let marker = bytes[at + 1];
+        while (marker === 0xff && at + 2 < bytes.length) { at++; marker = bytes[at + 1]; }
+        at += 2;
+        if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+        if (marker === 0xd9 || at + 2 > bytes.length) break;
+        const length = view.getUint16(at);
+        const body = at + 2, bodyEnd = at + length;
+        if (length < 2 || bodyEnd > bytes.length) return null;
+        if (marker === 0xe1 && length > 16 && view.getUint32(body) === 0x45786966 && view.getUint16(body + 4) === 0) {
+          orientation = exifOrientation(view, body + 6, bodyEnd) || 1;
+        } else if (marker === 0xee && length >= 14 && view.getUint32(body) === 0x41646f62 && bytes[body + 4] === 0x65) {
+          adobe = true;
+        } else if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+          const baselineOrProgressive = marker === 0xc0 || marker === 0xc1 || marker === 0xc2;
+          if (!baselineOrProgressive || bytes[body] !== 8) return null;
+          frame = { height: view.getUint16(body + 1), width: view.getUint16(body + 3), components: bytes[body + 5] };
+        } else if (marker === 0xda) {
+          break;
+        }
+        at = bodyEnd;
+      }
+      if (!frame || !frame.width || !frame.height || ![1, 3, 4].includes(frame.components)) return null;
+      return { ...frame, orientation, adobe };
+    }
+
+    function exifOrientation(view, tiff, limit) {
+      if (tiff + 8 > limit) return 0;
+      const order = view.getUint16(tiff);
+      if (order !== 0x4949 && order !== 0x4d4d) return 0;
+      const little = order === 0x4949;
+      const ifd = tiff + view.getUint32(tiff + 4, little);
+      if (ifd + 2 > limit) return 0;
+      const count = view.getUint16(ifd, little);
+      for (let i = 0; i < count; i++) {
+        const entry = ifd + 2 + i * 12;
+        if (entry + 12 > limit) return 0;
+        if (view.getUint16(entry, little) === 0x0112) {
+          const value = view.getUint16(entry + 8, little);
+          return value >= 1 && value <= 8 ? value : 0;
+        }
+      }
+      return 0;
+    }
+
+    function drawingCanvas() {
+      const canvas = document.createElement("canvas");
+      return { canvas, context: canvas.getContext("2d", { willReadFrequently: true }) };
+    }
+
+    // 캔버스 크기 제한(특히 iOS)과 메모리를 피하려고 세로 띠 단위로 픽셀을 읽는다.
+    async function encodeBitmap(bitmap) {
+      const width = bitmap.width, height = bitmap.height;
+      const stripHeight = Math.max(1, Math.min(height, Math.floor(4_000_000 / width)));
+      const { canvas, context } = drawingCanvas();
+      canvas.width = width;
+      canvas.height = stripHeight;
+      const readStrip = top => {
+        const rows = Math.min(stripHeight, height - top);
+        context.clearRect(0, 0, width, stripHeight);
+        context.drawImage(bitmap, 0, top, width, rows, 0, 0, width, rows);
+        return context.getImageData(0, 0, width, rows).data;
+      };
+      let gray = true, alpha = false, cached = null;
+      for (let top = 0; top < height && (gray || !alpha); top += stripHeight) {
+        const data = readStrip(top);
+        if (top === 0 && stripHeight >= height) cached = data;
+        for (let i = 0; i < data.length; i += 4) {
+          if (gray && (data[i] !== data[i + 1] || data[i] !== data[i + 2])) gray = false;
+          if (!alpha && data[i + 3] !== 255) alpha = true;
+          if (!gray && alpha) break;
+        }
+      }
+      const channels = gray ? 1 : 3;
+      const colorWriter = new CompressionStream("deflate");
+      const colorResult = new Response(colorWriter.readable).blob();
+      const colorSink = colorWriter.writable.getWriter();
+      let alphaSink = null, alphaResult = null;
+      if (alpha) {
+        const alphaWriter = new CompressionStream("deflate");
+        alphaResult = new Response(alphaWriter.readable).blob();
+        alphaSink = alphaWriter.writable.getWriter();
+      }
+      for (let top = 0; top < height; top += stripHeight) {
+        const data = cached || readStrip(top);
+        const pixels = data.length / 4;
+        const color = new Uint8Array(pixels * channels);
+        const mask = alpha ? new Uint8Array(pixels) : null;
+        if (gray) {
+          for (let p = 0, i = 0; p < pixels; p++, i += 4) color[p] = data[i];
+        } else {
+          for (let p = 0, i = 0, o = 0; p < pixels; p++, i += 4, o += 3) {
+            color[o] = data[i]; color[o + 1] = data[i + 1]; color[o + 2] = data[i + 2];
+          }
+        }
+        if (mask) for (let p = 0, i = 3; p < pixels; p++, i += 4) mask[p] = data[i];
+        await colorSink.write(color);
+        if (mask) await alphaSink.write(mask);
+      }
+      await colorSink.close();
+      if (alphaSink) await alphaSink.close();
+      canvas.width = canvas.height = 0;
+      return {
+        width, height, orientation: 1,
+        filter: "FlateDecode",
+        colorSpace: gray ? "DeviceGray" : "DeviceRGB",
+        data: await colorResult,
+        mask: alphaResult ? await alphaResult : null
+      };
+    }
+
+    async function prepareImage(bytes, name) {
+      const jpeg = inspectJpeg(bytes);
+      if (jpeg) {
+        return {
+          width: jpeg.width, height: jpeg.height, orientation: jpeg.orientation,
+          filter: "DCTDecode",
+          colorSpace: jpeg.components === 1 ? "DeviceGray" : jpeg.components === 3 ? "DeviceRGB" : "DeviceCMYK",
+          decode: jpeg.components === 4 && jpeg.adobe ? "[1 0 1 0 1 0 1 0]" : "",
+          data: new Blob([bytes]),
+          mask: null
+        };
+      }
+      const type = { png: "image/png", apng: "image/png", gif: "image/gif", webp: "image/webp", bmp: "image/bmp",
+        dib: "image/bmp", avif: "image/avif", svg: "image/svg+xml", tif: "image/tiff", tiff: "image/tiff",
+        heic: "image/heic", heif: "image/heif", ico: "image/x-icon", cur: "image/x-icon" }[extensionOf(name)] || "";
+      let bitmap;
+      try {
+        bitmap = await createImageBitmap(new Blob([bytes], { type }), { imageOrientation: "from-image" });
+      } catch {
+        bitmap = await decodeWithImage(new Blob([bytes], { type }));
+      }
+      try {
+        if (!bitmap.width || !bitmap.height) throw new Error("크기가 0인 이미지입니다.");
+        return await encodeBitmap(bitmap);
+      } finally {
+        bitmap.close?.();
+      }
+    }
+
+    // SVG처럼 createImageBitmap이 Blob을 직접 받지 못하는 형식을 위한 대체 경로.
+    async function decodeWithImage(blob) {
+      const url = URL.createObjectURL(blob);
+      try {
+        const image = new Image();
+        image.decoding = "async";
+        image.src = url;
+        await image.decode();
+        if (!image.naturalWidth) throw new Error("이미지를 해석할 수 없습니다.");
+        return await createImageBitmap(image);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    /* ---------- PDF 쓰기 ---------- */
+
+    const MAX_PAGE = 14400; // PDF 사양의 권장 최대 페이지 길이(pt)
+    const PX_TO_PT = 0.75;  // 96 dpi 기준: 100% 배율에서 원본 픽셀 크기로 보인다.
+
+    function num(value) {
+      return Number.isInteger(value) ? String(value) : value.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+    }
+
+    function pdfTextString(text) {
+      let hex = "FEFF";
+      for (let i = 0; i < text.length; i++) hex += text.charCodeAt(i).toString(16).padStart(4, "0").toUpperCase();
+      return `<${hex}>`;
+    }
+
+    class PdfWriter {
+      constructor() {
+        this.parts = [];
+        this.size = 0;
+        this.offsets = [0];
+        this.encoder = new TextEncoder();
+        this.write(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+      }
+      write(part) {
+        const value = typeof part === "string" ? this.encoder.encode(part) : part;
+        this.parts.push(value);
+        this.size += value instanceof Blob ? value.size : value.byteLength;
+      }
+      reserve() {
+        this.offsets.push(null);
+        return this.offsets.length - 1;
+      }
+      object(id, body) {
+        this.offsets[id] = this.size;
+        this.write(`${id} 0 obj\n${body}\nendobj\n`);
+      }
+      stream(id, dictionary, data) {
+        const length = data instanceof Blob ? data.size : data.byteLength;
+        this.offsets[id] = this.size;
+        this.write(`${id} 0 obj\n<<${dictionary} /Length ${length}>>\nstream\n`);
+        this.write(data);
+        this.write("\nendstream\nendobj\n");
+      }
+      finish(rootId, infoId) {
+        const start = this.size;
+        let table = `xref\n0 ${this.offsets.length}\n0000000000 65535 f \n`;
+        for (let id = 1; id < this.offsets.length; id++) table += String(this.offsets[id]).padStart(10, "0") + " 00000 n \n";
+        this.write(table + `trailer\n<< /Size ${this.offsets.length} /Root ${rootId} 0 R /Info ${infoId} 0 R >>\nstartxref\n${start}\n%%EOF\n`);
+        return new Blob(this.parts, { type: "application/pdf" });
+      }
+    }
+
+    // EXIF 방향을 픽셀 재인코딩 없이 페이지 변환 행렬로 반영한다.
+    function placement(image) {
+      const rotated = image.orientation >= 5;
+      let w = (rotated ? image.height : image.width) * PX_TO_PT;
+      let h = (rotated ? image.width : image.height) * PX_TO_PT;
+      const fit = Math.min(1, MAX_PAGE / w, MAX_PAGE / h);
+      w *= fit; h *= fit;
+      const matrix = {
+        1: [w, 0, 0, h, 0, 0], 2: [-w, 0, 0, h, w, 0], 3: [-w, 0, 0, -h, w, h], 4: [w, 0, 0, -h, 0, h],
+        5: [0, -h, -w, 0, w, h], 6: [0, -h, w, 0, 0, h], 7: [0, h, w, 0, 0, 0], 8: [0, h, -w, 0, w, 0]
+      }[image.orientation] || [w, 0, 0, h, 0, 0];
+      return { w, h, matrix };
+    }
+
+    async function zipToPdf(file, onProgress) {
+      const listed = await readZipDirectory(file);
+      const candidates = listed.filter(entry => !isJunk(entry.name) && imageExtensions.has(extensionOf(entry.name)))
+        .sort((a, b) => comparePaths(a.name, b.name));
+      if (!candidates.length) throw new Error("ZIP 안에 이미지가 없습니다.");
+      const pdf = new PdfWriter();
+      const catalogId = pdf.reserve(), pagesId = pdf.reserve(), infoId = pdf.reserve();
+      const pageIds = [];
+      const skipped = [];
+      for (const [index, entry] of candidates.entries()) {
+        onProgress(index, candidates.length);
+        let image;
+        try {
+          if (entry.flags & 1) throw new Error("암호가 걸린 파일");
+          if (entry.method !== 0 && entry.method !== 8) throw new Error("지원하지 않는 압축 방식");
+          image = await prepareImage(await readZipEntry(file, entry), entry.name);
+        } catch {
+          skipped.push(entry.name);
+          continue;
+        }
+        const imageId = pdf.reserve();
+        let maskRef = "";
+        if (image.mask) {
+          const maskId = pdf.reserve();
+          pdf.stream(maskId, ` /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode`, image.mask);
+          maskRef = ` /SMask ${maskId} 0 R`;
+        }
+        pdf.stream(imageId, ` /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /${image.colorSpace} /BitsPerComponent 8 /Filter /${image.filter}${image.decode ? " /Decode " + image.decode : ""}${maskRef}`, image.data);
+        const { w, h, matrix } = placement(image);
+        const contentId = pdf.reserve();
+        pdf.stream(contentId, "", new TextEncoder().encode(`q ${matrix.map(num).join(" ")} cm /Im0 Do Q`));
+        const pageId = pdf.reserve();
+        pdf.object(pageId, `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${num(w)} ${num(h)}] /Resources << /XObject << /Im0 ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+        pageIds.push(pageId);
+      }
+      onProgress(candidates.length, candidates.length);
+      if (!pageIds.length) throw new Error("PDF로 넣을 수 있는 이미지가 없습니다. 이 브라우저가 지원하지 않는 형식일 수 있습니다.");
+      pdf.object(pagesId, `<< /Type /Pages /Kids [${pageIds.map(id => id + " 0 R").join(" ")}] /Count ${pageIds.length} >>`);
+      pdf.object(catalogId, `<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+      const title = file.name.replace(/\.[^.]+$/, "");
+      pdf.object(infoId, `<< /Title ${pdfTextString(title)} /Producer (Media Tools ZIP to PDF) >>`);
+      return { blob: pdf.finish(catalogId, infoId), pages: pageIds.length, skipped };
+    }
+
+    /* ---------- 화면 ---------- */
+
+    const drop = document.querySelector("#drop");
+    const picker = document.querySelector("#picker");
+    const convert = document.querySelector("#convert");
+    const status = document.querySelector("#status");
+    const progress = document.querySelector("#progress");
+    const total = document.querySelector("#total");
+    const list = document.querySelector("#zips");
+    const addZip = document.querySelector("#add-zip");
+    const clearZips = document.querySelector("#clear-zips");
+    const zipHint = document.querySelector("#zip-hint");
+    const jobs = [];
+    let nextId = 1;
+    let busy = false;
+    let dragDepth = 0;
+
+    const supported = typeof DecompressionStream === "function" && typeof CompressionStream === "function";
+
+    function announce(message, error = false) {
+      status.textContent = message;
+      status.classList.toggle("error", error);
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      const units = ["KB", "MB", "GB"];
+      let value = bytes, unit = -1;
+      do { value /= 1024; unit++; } while (value >= 1024 && unit < units.length - 1);
+      return value.toFixed(value < 10 ? 1 : 0) + " " + units[unit];
+    }
+
+    function pdfName(file) {
+      return file.name.replace(/\.(zip|cbz)$/i, "") + ".pdf";
+    }
+
+    function detailText(job) {
+      if (job.state === "working") return `${formatSize(job.file.size)} · 변환 중`;
+      if (job.state === "failed") return `${formatSize(job.file.size)} · ${job.error}`;
+      if (job.state === "done") {
+        let text = `${job.pages}페이지 · PDF ${formatSize(job.blob.size)}`;
+        if (job.skipped.length) {
+          const sample = job.skipped.slice(0, 3).map(name => name.split("/").pop()).join(", ");
+          text += ` · 건너뜀 ${job.skipped.length}개(${sample}${job.skipped.length > 3 ? " 외" : ""})`;
+        }
+        return text;
+      }
+      return `${formatSize(job.file.size)} · 대기`;
+    }
+
+    function render() {
+      list.replaceChildren();
+      for (const [index, job] of jobs.entries()) {
+        const row = document.createElement("li");
+        const order = document.createElement("span");
+        order.className = "index" + (job.state === "done" ? " done" : job.state === "failed" ? " failed" : "");
+        order.textContent = job.state === "done" ? "✓" : job.state === "failed" ? "!" : String(index + 1);
+        order.setAttribute("aria-hidden", "true");
+
+        const details = document.createElement("div");
+        const name = document.createElement("strong");
+        name.className = "folder-name";
+        name.textContent = job.file.name;
+        const info = document.createElement("span");
+        info.className = "folder-detail zip-detail" + (job.state === "failed" ? " error" : "");
+        info.textContent = detailText(job);
+        details.append(name, info);
+
+        const actions = document.createElement("div");
+        actions.className = "zip-actions";
+        if (job.url) {
+          const save = document.createElement("a");
+          save.className = "save";
+          save.download = pdfName(job.file);
+          save.textContent = "저장";
+          save.setAttribute("aria-label", `${pdfName(job.file)} 저장`);
+          save.href = job.url;
+          actions.append(save);
+        }
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "제거";
+        remove.dataset.id = job.id;
+        remove.setAttribute("aria-label", `${job.file.name} 제거`);
+        remove.disabled = busy;
+        actions.append(remove);
+        row.append(order, details, actions);
+        list.append(row);
+      }
+      const pending = jobs.filter(job => job.state === "ready").length;
+      total.textContent = `${jobs.length}개`;
+      addZip.disabled = busy;
+      clearZips.disabled = busy || jobs.length === 0;
+      zipHint.hidden = jobs.length === 0;
+      convert.disabled = busy || pending === 0 || !supported;
+      drop.disabled = busy;
+    }
+
+    function release(job) {
+      if (job.url) URL.revokeObjectURL(job.url);
+    }
+
+    function addFiles(files) {
+      if (busy) return;
+      const zips = files.filter(file => /\.(zip|cbz)$/i.test(file.name) || /zip/.test(file.type));
+      const ignored = files.length - zips.length;
+      for (const file of zips) jobs.push({ id: nextId++, file, state: "ready" });
+      render();
+      if (!zips.length) announce("ZIP 파일을 선택해 주세요.", true);
+      else announce(`${zips.length}개 ZIP을 추가했습니다.` + (ignored ? ` ZIP이 아닌 파일 ${ignored}개는 건너뛰었습니다.` : ""));
+    }
+
+    function saveBlob(url, name) {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+    }
+
+    list.addEventListener("click", event => {
+      const button = event.target.closest("button[data-id]");
+      if (!button || busy) return;
+      const index = jobs.findIndex(job => job.id === Number(button.dataset.id));
+      const [job] = jobs.splice(index, 1);
+      release(job);
+      render();
+      announce(`${job.file.name}을(를) 제거했습니다.`);
+      (list.querySelectorAll("button[data-id]")[Math.min(index, jobs.length - 1)] || addZip).focus();
+    });
+
+    drop.addEventListener("click", () => picker.click());
+    addZip.addEventListener("click", () => picker.click());
+    clearZips.addEventListener("click", () => {
+      if (busy) return;
+      jobs.splice(0).forEach(release);
+      progress.value = 0;
+      render();
+      announce("");
+    });
+    picker.addEventListener("change", () => {
+      const files = [...picker.files];
+      picker.value = "";
+      if (files.length) addFiles(files);
+    });
+
+    window.addEventListener("dragover", event => {
+      if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+    });
+    window.addEventListener("drop", event => {
+      if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+    });
+    drop.addEventListener("dragenter", event => {
+      if (!event.dataTransfer.types.includes("Files")) return;
+      event.preventDefault();
+      if (++dragDepth === 1 && !busy) drop.classList.add("active");
+    });
+    drop.addEventListener("dragleave", () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (!dragDepth) drop.classList.remove("active");
+    });
+    drop.addEventListener("dragover", event => {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = busy ? "none" : "copy";
+    });
+    drop.addEventListener("drop", event => {
+      event.preventDefault();
+      dragDepth = 0;
+      drop.classList.remove("active");
+      if (!busy) addFiles([...event.dataTransfer.files]);
+    });
+
+    convert.addEventListener("click", async () => {
+      if (busy) return;
+      const queue = jobs.filter(job => job.state === "ready");
+      busy = true;
+      let made = 0, failed = 0;
+      for (const [position, job] of queue.entries()) {
+        if (!jobs.includes(job)) continue;
+        job.state = "working";
+        render();
+        const prefix = queue.length > 1 ? `(${position + 1}/${queue.length}) ` : "";
+        try {
+          const result = await zipToPdf(job.file, (done, count) => {
+            progress.max = count;
+            progress.value = done;
+            announce(`${prefix}${job.file.name}: 이미지 ${Math.min(done + 1, count)}/${count} 처리 중`);
+          });
+          Object.assign(job, result, { state: "done", url: URL.createObjectURL(result.blob) });
+          saveBlob(job.url, pdfName(job.file));
+          made++;
+        } catch (error) {
+          Object.assign(job, { state: "failed", error: error.message || "변환할 수 없습니다." });
+          failed++;
+        }
+        render();
+      }
+      busy = false;
+      render();
+      if (!failed) announce(`PDF ${made}개 저장을 시작했습니다. 목록의 ‘저장’으로 다시 받을 수 있습니다.`);
+      else announce(`PDF ${made}개를 만들었고 ${failed}개는 실패했습니다. 목록에서 원인을 확인해 주세요.`, made === 0);
+    });
+
+    if (!supported) announce("이 브라우저는 압축 해제 기능(DecompressionStream)을 지원하지 않습니다. 최신 Chrome·Edge·Safari·Firefox를 사용해 주세요.", true);
+    render();
+  </script>
+<script>if(location.protocol==='file:')document.querySelectorAll('.media-home').forEach(link=>{link.hidden=true});</script><script id="mt-motion-js">/* Media Tools motion layer v2 — 기능 코드는 건드리지 않고 DOM 상태 변화만 관찰한다. Web Animations API를 써서 클래스·레이아웃을 건드리지 않는다. */
+(()=>{if(!window.MutationObserver||!window.matchMedia||!Element.prototype.animate)return;const reduce=matchMedia('(prefers-reduced-motion: reduce)'),ease='cubic-bezier(.2,.8,.2,1)';
+const FX={in:[[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:ease}],
+fade:[[{opacity:.35},{opacity:1}],{duration:180,easing:ease}],
+pop:[[{transform:'scale(.94)',boxShadow:'0 0 0 0 rgba(52,120,246,.35)'},{transform:'scale(1.03)',offset:.55},{transform:'none',boxShadow:'0 0 0 9px rgba(52,120,246,0)'}],{duration:420,easing:ease}],
+shake:[[{transform:'none'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(-4px)'},{transform:'translateX(2px)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.36,.07,.19,.97)'}],
+tick:[[{transform:'scale(.82)'},{transform:'none'}],{duration:200,easing:ease}]};
+const live=new WeakMap();let budget=0;
+/* 한 번에 많은 요소가 바뀌면(대량 변환 등) 앞의 몇 개만 움직여 버벅임을 막는다. */
+const play=(el,name,delay=0)=>{if(reduce.matches||!el.isConnected||budget<=0)return;budget--;live.get(el)?.cancel();const [k,o]=FX[name],a=el.animate(k,{...o,delay,fill:delay?'backwards':'auto'});live.set(el,a)};
+const DONE='a.download,button.download,#download',REVEAL='.result,.warn,.card,#candCard',STATUS='[role=status],[aria-live]',seen=new WeakMap();
+new MutationObserver(list=>{budget=8;const now=performance.now(),touched=new Set();for(const m of list){const el=m.target;
+if(m.type==='attributes'){if(el.nodeType!==1)continue;const a=m.attributeName;
+if(a==='hidden'){if(m.oldValue!==null&&!el.hidden){if(el.matches('.err'))play(el,'shake');else if(el.matches(DONE))play(el,'pop');else if(el.matches(REVEAL))play(el,'in')}}
+else if(a==='class'){const old=' '+(m.oldValue||'')+' ';if((el.classList.contains('error')&&!old.includes(' error '))||(el.classList.contains('bad')&&!old.includes(' bad ')))play(el,'shake')}
+else if(a==='disabled'){if(m.oldValue!==null&&!el.disabled&&el.matches(DONE))play(el,'pop')}
+else if(a==='href'&&m.oldValue===null&&el.matches('a.save'))play(el,'pop')}
+else{const n=el.nodeType===1?el:el.parentElement,s=n&&n.closest(STATUS);if(s&&!s.hidden&&!s.classList.contains('toast'))touched.add(s)}}
+/* 진행률처럼 연속으로 바뀌는 문구는 건너뛰고, 띄엄띄엄 바뀌는 안내 문구만 부드럽게 갱신한다. */
+for(const s of touched){const last=seen.get(s)||0;seen.set(s,now);if(now-last>=1500&&s.textContent.trim())play(s,s.classList.contains('error')?'shake':'fade')}
+}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeOldValue:true,attributeFilter:['hidden','class','disabled','href']});
+document.addEventListener('change',e=>{const t=e.target;if(t instanceof HTMLInputElement&&(t.type==='checkbox'||t.type==='radio')){budget=1;play(t,'tick')}},true);
+budget=8;document.querySelectorAll('.item-grid>.item-card').forEach((c,i)=>play(c,'in',Math.min(i,4)*30))})();
+</script></body>
+</html>
