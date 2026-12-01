@@ -131,21 +131,26 @@ const MtZip = (() => {
   const readable = entry => !(entry.flags & 1) && (entry.method === 0 || entry.method === 8);
 
   // 저장 방식은 원본 ZIP의 조각(Blob)을 그대로 돌려주므로 메모리에 올리지 않는다.
-  async function entryBlob(file, entry) {
+  async function entrySlice(file, entry) {
     if (entry.flags & 1) throw new Error("암호가 걸린 파일입니다.");
     if (!readable(entry)) throw new Error("지원하지 않는 압축 방식입니다.");
     const header = new DataView(await file.slice(entry.localOffset, entry.localOffset + 30).arrayBuffer());
     if (header.byteLength < 30 || header.getUint32(0, true) !== 0x04034b50) throw new Error("파일 머리말이 손상되었습니다.");
     const start = entry.localOffset + 30 + header.getUint16(26, true) + header.getUint16(28, true);
-    const data = file.slice(start, start + entry.compressedSize);
-    const blob = entry.method === 0 ? data
-      : new Blob([await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()]);
-    if (blob.size !== entry.originalSize) throw new Error("압축 해제 크기가 맞지 않습니다.");
-    return blob;
+    return file.slice(start, start + entry.compressedSize);
   }
 
+  // 풀린 바이트(Uint8Array)를 돌려준다.
   async function readEntry(file, entry) {
-    return new Uint8Array(await (await entryBlob(file, entry)).arrayBuffer());
+    const data = await entrySlice(file, entry);
+    const bytes = new Uint8Array(entry.method === 0 ? await data.arrayBuffer()
+      : await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    if (bytes.length !== entry.originalSize) throw new Error("압축 해제 크기가 맞지 않습니다.");
+    return bytes;
+  }
+
+  async function entryBlob(file, entry) {
+    return entry.method === 0 ? (await entrySlice(file, entry)).slice(0, entry.originalSize) : new Blob([await readEntry(file, entry)]);
   }
 
   function isJunk(path) {

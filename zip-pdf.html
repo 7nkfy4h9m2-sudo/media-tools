@@ -123,21 +123,26 @@ const MtZip = (() => {
   const readable = entry => !(entry.flags & 1) && (entry.method === 0 || entry.method === 8);
 
   // 저장 방식은 원본 ZIP의 조각(Blob)을 그대로 돌려주므로 메모리에 올리지 않는다.
-  async function entryBlob(file, entry) {
+  async function entrySlice(file, entry) {
     if (entry.flags & 1) throw new Error("암호가 걸린 파일입니다.");
     if (!readable(entry)) throw new Error("지원하지 않는 압축 방식입니다.");
     const header = new DataView(await file.slice(entry.localOffset, entry.localOffset + 30).arrayBuffer());
     if (header.byteLength < 30 || header.getUint32(0, true) !== 0x04034b50) throw new Error("파일 머리말이 손상되었습니다.");
     const start = entry.localOffset + 30 + header.getUint16(26, true) + header.getUint16(28, true);
-    const data = file.slice(start, start + entry.compressedSize);
-    const blob = entry.method === 0 ? data
-      : new Blob([await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()]);
-    if (blob.size !== entry.originalSize) throw new Error("압축 해제 크기가 맞지 않습니다.");
-    return blob;
+    return file.slice(start, start + entry.compressedSize);
   }
 
+  // 풀린 바이트(Uint8Array)를 돌려준다.
   async function readEntry(file, entry) {
-    return new Uint8Array(await (await entryBlob(file, entry)).arrayBuffer());
+    const data = await entrySlice(file, entry);
+    const bytes = new Uint8Array(entry.method === 0 ? await data.arrayBuffer()
+      : await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    if (bytes.length !== entry.originalSize) throw new Error("압축 해제 크기가 맞지 않습니다.");
+    return bytes;
+  }
+
+  async function entryBlob(file, entry) {
+    return entry.method === 0 ? (await entrySlice(file, entry)).slice(0, entry.originalSize) : new Blob([await readEntry(file, entry)]);
   }
 
   function isJunk(path) {
@@ -382,8 +387,12 @@ const MtZip = (() => {
     }
 
     class PdfWriter {
+      // 쓴 조각을 16MB마다 Blob으로 넘겨 페이지(JS) 메모리에서 내보낸다.
+      // 큰 PDF를 메모리에 통째로 들고 있다가 iOS Safari 탭이 강제로 새로고침되는 것을 막기 위함.
       constructor() {
         this.parts = [];
+        this.pendingBytes = 0;
+        this.chunks = [];
         this.size = 0;
         this.offsets = [0];
         this.encoder = new TextEncoder();
@@ -391,8 +400,16 @@ const MtZip = (() => {
       }
       write(part) {
         const value = typeof part === "string" ? this.encoder.encode(part) : part;
+        const length = value instanceof Blob ? value.size : value.byteLength;
         this.parts.push(value);
-        this.size += value instanceof Blob ? value.size : value.byteLength;
+        this.size += length;
+        this.pendingBytes += length;
+        if (this.pendingBytes >= 16 * 1024 * 1024) this.flush();
+      }
+      flush() {
+        if (!this.parts.length) return;
+        this.chunks.push(new Blob(this.parts.splice(0)));
+        this.pendingBytes = 0;
       }
       reserve() {
         this.offsets.push(null);
@@ -414,12 +431,9 @@ const MtZip = (() => {
         let table = `xref\n0 ${this.offsets.length}\n0000000000 65535 f \n`;
         for (let id = 1; id < this.offsets.length; id++) table += String(this.offsets[id]).padStart(10, "0") + " 00000 n \n";
         this.write(table + `trailer\n<< /Size ${this.offsets.length} /Root ${rootId} 0 R /Info ${infoId} 0 R >>\nstartxref\n${start}\n%%EOF\n`);
-        if (!appleWebKit) return new Blob(this.parts, { type: "application/pdf" });
-        // Safari: 조각을 메모리 버퍼 하나로 합쳐(다시 읽지 않고 바로 복사) 다운로드 전용 형식으로 넘긴다.
-        const merged = new Uint8Array(this.size);
-        let at = 0;
-        for (const part of this.parts.splice(0)) { merged.set(part, at); at += part.byteLength; }
-        return new Blob([merged], { type: "application/octet-stream" });
+        this.flush();
+        // Safari는 PDF를 페이지 안에서 열려고 하므로 다운로드 전용 형식으로 넘긴다.
+        return new Blob(this.chunks.splice(0), { type: appleWebKit ? "application/octet-stream" : "application/pdf" });
       }
     }
 
