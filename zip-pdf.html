@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ZIP to PDF · Media Tools</title>
   <style>:root{color-scheme:light;color:#22252b;--accent:#2468e7;--muted:#626872;--line:#e8eaee;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,Apple SD Gothic Neo,Pretendard,Noto Sans KR,Malgun Gothic,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:800px;margin:0 auto;padding:48px 20px 60px}:is(button,a):focus-visible{outline-offset:3px;outline:3px solid #4586fb}header{margin-bottom:22px}h1{letter-spacing:-.06em;margin:0;font-size:clamp(1.65rem,5vw,2.25rem)}.drop{text-align:center;background:#f5f8ff;border:2px dashed #9ab9ef;border-radius:12px;padding:22px 14px}.drop.active{border-color:var(--accent);background:#e6efff}.drop strong{font-size:1.05rem}.drop p,.hint,.status{color:var(--muted);font-size:.88rem;line-height:1.65}.drop p{margin:6px 0 14px}button{font:inherit;color:#22252b;cursor:pointer;background:#fff;border:1px solid #d6dbe2;border-radius:8px;padding:8px 13px;font-weight:700}button:hover:not(:disabled){border-color:var(--accent);background:#e6efff}button:disabled{opacity:.55;cursor:default}h2{margin:0;font-size:1.08rem}.total{color:var(--accent);text-align:right;font-size:.88rem;font-weight:700}.hint{margin:6px 0 12px}ol{margin:0;padding:0;list-style:none}li{border-top:1px solid var(--line);grid-template-columns:2.2rem minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;display:grid}.index{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}.folder-name{overflow-wrap:anywhere;display:block}.folder-detail{color:var(--muted);margin-top:4px;font-size:.85rem;display:block}.controls{gap:5px;display:flex}.controls button{min-width:36px;padding:6px 8px;font-size:.82rem}.status{overflow-wrap:anywhere;flex:200px;margin:0}.status.error{color:#a02c26}progress{width:100%;height:8px;accent-color:var(--accent)}@media (width<=520px){main{padding:20px 12px 32px}li{grid-template-columns:1.4rem minmax(0,1fr)}.controls{grid-column:2}}#drop.file-picker{box-sizing:border-box;color:#22252b;width:100%;min-height:166px;font:inherit;text-align:center;box-shadow:none;cursor:pointer;background:#fafbfc;border:1px dashed #cdd5df;border-radius:18px;place-items:center;margin:0 0 16px;padding:20px;transition:background-color .12s,border-color .12s;display:grid;position:relative}#drop.file-picker strong{pointer-events:none;font-size:16px;font-weight:700}#drop.file-picker:is(.drag,.active),#drop.file-picker:hover:not(:disabled):not(:has(input:disabled)){background:#e6efff;border-color:#3478f6}#drop.file-picker:focus-visible,#drop.file-picker:has(input:focus-visible){outline-offset:3px;outline:2px solid #3478f6}#drop.file-picker:disabled,#drop.file-picker:has(input:disabled){opacity:.4;cursor:not-allowed}#drop.file-picker>input[type=file]{opacity:0;width:100%;max-width:none;height:100%;cursor:inherit;margin:0;position:absolute;inset:0}@media (width<=760px){#drop.file-picker{min-height:140px;padding:16px}}@media (prefers-reduced-motion:reduce){#drop.file-picker{transition:none}}.work-card{background:#fff;border:1px solid #e4e6ea;border-radius:22px;min-width:0;padding:0;display:block}.work-card [hidden]{display:none}.work-head{border-bottom:1px solid #e4e6ea;justify-items:center;gap:20px;padding:20px 24px;display:grid}.work-head h2{align-items:center;gap:10px;margin:0;font-size:17px;display:flex}.work-count{color:#646a74;background:#f0f1f3;border-radius:8px;padding:4px 8px;font-size:13px;font-weight:650;display:inline-block}.work-controls{flex-wrap:wrap;justify-content:center;gap:12px;display:flex}.work-state{padding:20px 24px 0}.work-state #status{color:#646a74;overflow-wrap:anywhere;margin:0;font-size:14px;line-height:1.55}.work-state #status.error{color:#a02c26}.work-state progress{appearance:none;color:#3478f6;background:#eef0f2;border:0;border-radius:99px;width:100%;height:6px;margin:12px 0 0;display:block;overflow:hidden}.work-state progress::-webkit-progress-bar{background:#eef0f2}.work-state progress::-webkit-progress-value{background:#3478f6}.work-state progress::-moz-progress-bar{background:#3478f6}.work-content{padding:0 24px 20px}.work-content video,.work-content canvas{max-width:100%;margin:12px auto 0;display:block}.work-footer{border-top:1px solid #e4e6ea;flex-wrap:wrap;gap:12px;padding:20px 24px;display:flex}.work-footer>:is(button,a){text-align:center;flex:110px}.work-controls button,.work-footer>:is(button,a){color:#22252b;min-height:42px;font:inherit;cursor:pointer;background:#fafbfc;border:1px solid #cdd5df;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:650;text-decoration:none}.work-controls button:hover:not(:disabled),.work-footer>:is(button,a):hover:not(:disabled){background:#e6efff;border-color:#3478f6}.work-card button:disabled{opacity:.42;cursor:not-allowed}@media (width<=760px){.work-card{padding:0}}main{width:100%;max-width:1280px;padding:30px 42px 42px}main>header{margin:0 0 28px}main>header h1{font-size:clamp(28px,4vw,44px);font-weight:750;line-height:1.12}#folder-hint{margin:16px 0 12px}@media (width<=760px){main{padding:18px 16px 30px}main>header{margin-bottom:22px}}.media-title-row{justify-content:space-between;align-items:center;gap:12px;display:flex}.media-title-row h1{overflow-wrap:anywhere;min-width:0}.media-home{box-sizing:border-box;border:1px solid var(--line,#e4e6ea);background:var(--panel,#fff);width:44px;height:44px;color:inherit;border-radius:13px;flex:none;place-items:center;text-decoration:none;display:inline-grid}.media-home:hover{color:#2468e7;background:#e6efff;border-color:#3478f6}.media-home:focus-visible{outline-offset:3px;outline:2px solid #3478f6}.media-home[hidden]{display:none}</style>
-  <style>.zip-detail.error{color:#a02c26}.zip-actions{align-items:center;gap:6px;display:flex}.zip-actions :is(button,a.save){box-sizing:border-box;min-height:40px;border-radius:10px;padding:6px 13px;font-size:.85rem;font-weight:700;line-height:1.2}a.save{color:#22252b;background:#fafbfc;border:1px solid #cdd5df;align-items:center;text-decoration:none;display:inline-flex}a.save:hover{background:#e6efff;border-color:#3478f6}a.save:focus-visible{outline-offset:3px;outline:2px solid #3478f6}a.save[hidden]{display:none}li .index.done{color:#139984}li .index.failed{color:#a02c26}@media (width<=520px){.zip-actions{grid-column:2}}</style>
+  <style>.zip-detail.error{color:#a02c26}.zip-actions{align-items:center;gap:6px;display:flex}.zip-actions :is(button,a.save){box-sizing:border-box;min-height:40px;border-radius:10px;padding:6px 13px;font-size:.85rem;font-weight:700;line-height:1.2}a.save{color:#22252b;background:#fafbfc;border:1px solid #cdd5df;align-items:center;text-decoration:none;display:inline-flex}a.save:hover{background:#e6efff;border-color:#3478f6}a.save:focus-visible{outline-offset:3px;outline:2px solid #3478f6}a.save[hidden]{display:none}li .index.done{color:#139984}li .index.failed{color:#a02c26}@media (width<=520px){.zip-actions{grid-column:2}}.work-state #status{white-space:pre-line}.option{color:#22252b;cursor:pointer;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:600;display:inline-flex}.option input{accent-color:#3478f6;width:20px;height:20px;margin:0}.option input:disabled,.option:has(input:disabled){cursor:not-allowed;opacity:.5}.option small{color:#646a74;font-size:12px;font-weight:500}</style>
 <style id="mt-motion">/* Media Tools motion layer v2 — 7개 페이지 공통(원본: index.html, 동기화: scripts/motion_sync.py). 01 버튼 프레스만 CSS로, 나머지는 아래 스크립트가 담당. */
 @media (prefers-reduced-motion:no-preference){
 button:not(.drop),a.item-action,a.download,a.save,a.primary,a.btn{transition-property:background-color,border-color,box-shadow,color,opacity,transform;transition-duration:.14s;transition-timing-function:cubic-bezier(.2,.8,.2,1)}
@@ -26,8 +26,7 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
       <header class="work-head">
         <h2 id="zip-title">ZIP 목록 <span id="total" class="work-count" aria-live="polite">0개</span></h2>
         <div class="work-controls">
-          <button id="add-zip" type="button">＋ 추가</button>
-          <button id="clear-zips" type="button" disabled>초기화</button>
+          <label class="option"><input id="to-jpeg" type="checkbox"><span>JPEG 외 이미지를 JPEG로 변환 <small>(용량 절감)</small></span></label>
         </div>
       </header>
       <div class="work-state">
@@ -35,7 +34,6 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
         <progress id="progress" aria-label="PDF 만들기 진행률" max="100" value="0"></progress>
       </div>
       <div class="work-content">
-        <p id="zip-hint" class="hint" hidden>ZIP마다 PDF 1개를 만듭니다. 하위 폴더까지 경로·파일명 순서(1, 2, 10…)로 정렬하고, 페이지는 이미지 원본 크기·원본 화질 그대로 넣습니다.</p>
         <ol id="zips" role="list"></ol>
       </div>
       <div class="work-footer">
@@ -294,7 +292,7 @@ const MtZip = (() => {
       };
     }
 
-    async function prepareImage(bytes, name) {
+    async function prepareImage(bytes, name, toJpeg) {
       const jpeg = inspectJpeg(bytes);
       if (jpeg) {
         return {
@@ -317,10 +315,38 @@ const MtZip = (() => {
       }
       try {
         if (!bitmap.width || !bitmap.height) throw new Error("크기가 0인 이미지입니다.");
-        return await encodeBitmap(bitmap);
+        return toJpeg ? await encodeJpegTiles(bitmap) : await encodeBitmap(bitmap);
       } finally {
         bitmap.close?.();
       }
+    }
+
+    // 'JPEG로 변환' 옵션: 흰 배경 위에 그려 품질 90 JPEG로 만든다.
+    // 캔버스 크기 제한(iOS 약 1,670만 화소)을 넘지 않도록 긴 이미지는 세로 띠 여러 장으로 나눠 한 페이지에 이어 붙인다.
+    const JPEG_QUALITY = 0.9;
+    async function encodeJpegTiles(bitmap) {
+      const width = bitmap.width, height = bitmap.height;
+      const stripHeight = Math.max(1, Math.min(height, Math.floor(8_000_000 / width)));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      const tiles = [];
+      try {
+        for (let top = 0; top < height; top += stripHeight) {
+          const rows = Math.min(stripHeight, height - top);
+          if (canvas.height !== rows) canvas.height = rows;
+          const context = canvas.getContext("2d");
+          context.fillStyle = "#fff";
+          context.fillRect(0, 0, width, rows);
+          context.drawImage(bitmap, 0, top, width, rows, 0, 0, width, rows);
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY));
+          if (!blob) throw new Error("JPEG로 변환할 수 없습니다.");
+          tiles.push({ rows, filter: "DCTDecode", colorSpace: "DeviceRGB", decode: "", mask: null,
+            data: new Uint8Array(await blob.arrayBuffer()) });
+        }
+      } finally {
+        canvas.width = canvas.height = 0;
+      }
+      return { width, height, orientation: 1, tiles };
     }
 
     // SVG처럼 createImageBitmap이 Blob을 직접 받지 못하는 형식을 위한 대체 경로.
@@ -409,7 +435,7 @@ const MtZip = (() => {
       return { w, h, matrix };
     }
 
-    async function zipToPdf(file, onProgress) {
+    async function zipToPdf(file, onProgress, { toJpeg = false } = {}) {
       const listed = await MtZip.readDirectory(file);
       const candidates = listed.filter(entry => !MtZip.isJunk(entry.name) && imageExtensions.has(extensionOf(entry.name)))
         .sort((a, b) => MtZip.comparePaths(a.name, b.name));
@@ -424,24 +450,36 @@ const MtZip = (() => {
         try {
           if (entry.flags & 1) throw new Error("암호가 걸린 파일");
           if (entry.method !== 0 && entry.method !== 8) throw new Error("지원하지 않는 압축 방식");
-          image = await prepareImage(await MtZip.readEntry(file, entry), entry.name);
+          image = await prepareImage(await MtZip.readEntry(file, entry), entry.name, toJpeg);
         } catch {
           skipped.push(entry.name);
           continue;
         }
-        const imageId = pdf.reserve();
-        let maskRef = "";
-        if (image.mask) {
-          const maskId = pdf.reserve();
-          pdf.stream(maskId, ` /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode`, image.mask);
-          maskRef = ` /SMask ${maskId} 0 R`;
-        }
-        pdf.stream(imageId, ` /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /${image.colorSpace} /BitsPerComponent 8 /Filter /${image.filter}${image.decode ? " /Decode " + image.decode : ""}${maskRef}`, image.data);
         const { w, h, matrix } = placement(image);
+        const tiles = image.tiles || [{ ...image, rows: image.height }];
+        const resources = [];
+        let content = "", top = 0;
+        for (const [number, tile] of tiles.entries()) {
+          let maskRef = "";
+          if (tile.mask) {
+            const maskId = pdf.reserve();
+            pdf.stream(maskId, ` /Type /XObject /Subtype /Image /Width ${image.width} /Height ${tile.rows} /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode`, tile.mask);
+            maskRef = ` /SMask ${maskId} 0 R`;
+          }
+          const imageId = pdf.reserve();
+          pdf.stream(imageId, ` /Type /XObject /Subtype /Image /Width ${image.width} /Height ${tile.rows} /ColorSpace /${tile.colorSpace} /BitsPerComponent 8 /Filter /${tile.filter}${tile.decode ? " /Decode " + tile.decode : ""}${maskRef}`, tile.data);
+          resources.push(`/Im${number} ${imageId} 0 R`);
+          // 띠는 위에서부터 차례로 쌓는다(띠가 하나면 방향 행렬을 그대로 쓴다).
+          const tileMatrix = image.tiles
+            ? [w, 0, 0, h * tile.rows / image.height, 0, h * (1 - (top + tile.rows) / image.height)]
+            : matrix;
+          content += `q ${tileMatrix.map(num).join(" ")} cm /Im${number} Do Q\n`;
+          top += tile.rows;
+        }
         const contentId = pdf.reserve();
-        pdf.stream(contentId, "", new TextEncoder().encode(`q ${matrix.map(num).join(" ")} cm /Im0 Do Q`));
+        pdf.stream(contentId, "", new TextEncoder().encode(content));
         const pageId = pdf.reserve();
-        pdf.object(pageId, `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${num(w)} ${num(h)}] /Resources << /XObject << /Im0 ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+        pdf.object(pageId, `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${num(w)} ${num(h)}] /Resources << /XObject << ${resources.join(" ")} >> >> /Contents ${contentId} 0 R >>`);
         pageIds.push(pageId);
       }
       onProgress(candidates.length, candidates.length);
@@ -462,9 +500,12 @@ const MtZip = (() => {
     const progress = document.querySelector("#progress");
     const total = document.querySelector("#total");
     const list = document.querySelector("#zips");
-    const addZip = document.querySelector("#add-zip");
-    const clearZips = document.querySelector("#clear-zips");
-    const zipHint = document.querySelector("#zip-hint");
+    const toJpeg = document.querySelector("#to-jpeg");
+    const JPEG_KEY = "media-tools.zip-pdf.to-jpeg";
+    try { toJpeg.checked = localStorage.getItem(JPEG_KEY) === "1"; } catch {}
+    toJpeg.addEventListener("change", () => {
+      try { localStorage.setItem(JPEG_KEY, toJpeg.checked ? "1" : "0"); } catch {}
+    });
     const jobs = [];
     let nextId = 1;
     let busy = false;
@@ -558,9 +599,7 @@ const MtZip = (() => {
       }
       const pending = jobs.filter(job => job.state === "ready").length;
       total.textContent = `${jobs.length}개`;
-      addZip.disabled = busy;
-      clearZips.disabled = busy || jobs.length === 0;
-      zipHint.hidden = jobs.length === 0;
+      toJpeg.disabled = busy;
       convert.disabled = busy || pending === 0 || !supported;
       drop.disabled = busy;
     }
@@ -596,18 +635,10 @@ const MtZip = (() => {
       release(job);
       render();
       announce(`${job.file.name}을(를) 제거했습니다.`);
-      (list.querySelectorAll("button[data-id]")[Math.min(index, jobs.length - 1)] || addZip).focus();
+      (list.querySelectorAll("button[data-id]")[Math.min(index, jobs.length - 1)] || drop).focus();
     });
 
     drop.addEventListener("click", () => picker.click());
-    addZip.addEventListener("click", () => picker.click());
-    clearZips.addEventListener("click", () => {
-      if (busy) return;
-      jobs.splice(0).forEach(release);
-      progress.value = 0;
-      render();
-      announce("");
-    });
     picker.addEventListener("change", () => {
       const files = [...picker.files];
       picker.value = "";
@@ -654,8 +685,8 @@ const MtZip = (() => {
           const result = await zipToPdf(job.file, (done, count) => {
             progress.max = count;
             progress.value = done;
-            announce(`${prefix}${job.file.name}: 이미지 ${Math.min(done + 1, count)}/${count} 처리 중`);
-          });
+            announce(`${prefix}${job.file.name}\n이미지 ${Math.min(done + 1, count)}/${count} 처리 중`);
+          }, { toJpeg: toJpeg.checked });
           Object.assign(job, result, { state: "done", url: URL.createObjectURL(result.blob) });
           saveBlob(job.url, pdfName(job.file));
           made++;

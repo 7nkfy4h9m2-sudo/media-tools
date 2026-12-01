@@ -10,7 +10,7 @@
 | `mp4.html` | 동영상·애니메이션 WebP → MP4, 자막 합성(libass) |
 | `image-numbering.html` | 폴더·ZIP별 이미지 일련번호 ZIP(최대 9999장, 1000장 이상이면 4자리 번호, ZIP은 하위 폴더 포함) |
 | `m3u8-mp4.html` | m3u8(HLS) → MP4(재인코딩 없음) |
-| `zip-pdf.html` | 이미지 ZIP → PDF(ZIP마다 1개, 원본 크기·화질, JPEG 재압축 없음) |
+| `zip-pdf.html` | 이미지 ZIP → PDF(ZIP마다 1개, 원본 크기, JPEG 재압축 없음, 선택 시 JPEG 외 이미지를 JPEG 품질 90으로 변환) |
 
 ## 구조
 
@@ -48,3 +48,4 @@
 | `media-tools.m3u8.audio-language` | M3U8 to MP4 선호 음성 언어 |
 | `media-tools.m3u8.faststart` | M3U8 to MP4 faststart 체크 상태 |
 | `media-tools.merger.gap` | Image Vertical Merger 이미지 간격 |
+| `media-tools.zip-pdf.to-jpeg` | ZIP to PDF ‘JPEG 외 이미지를 JPEG로 변환’ 체크 상태 |
