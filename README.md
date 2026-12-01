@@ -8,7 +8,7 @@
 | `webp-converter.html` | 이미지(WebP·JPEG·PNG/APNG·GIF·BMP) → PNG/GIF |
 | `image-vertical-merger.html` | 이미지 세로 병합(PNG) |
 | `mp4.html` | 동영상·애니메이션 WebP → MP4, 자막 합성(libass) |
-| `image-numbering.html` | 폴더·ZIP별 이미지 일련번호 ZIP(ZIP은 하위 폴더 포함) |
+| `image-numbering.html` | 폴더·ZIP별 이미지 일련번호 ZIP(최대 9999장, 1000장 이상이면 4자리 번호, ZIP은 하위 폴더 포함) |
 | `m3u8-mp4.html` | m3u8(HLS) → MP4(재인코딩 없음) |
 | `zip-pdf.html` | 이미지 ZIP → PDF(ZIP마다 1개, 원본 크기·화질, JPEG 재압축 없음) |
 
