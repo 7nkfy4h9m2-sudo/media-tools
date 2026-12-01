@@ -62,27 +62,15 @@ async function loadCore(base, wasmModule) {
       return await Promise.race([core, failed]);
     } catch (reuseError) { /* fall through to the self-contained path */ }
   }
-  return createFFmpegCore({wasmBinary: await fetchWasm(base)});
+  return createFFmpegCore({wasmBinary: await fetchWasm()});
 }
 
-async function fetchWasm(base) {
-    // Local split parts first; if they are absent (e.g. self-hosted copy without the
-    // two wasm files), fall back to the identical upstream build on jsDelivr.
+async function fetchWasm() {
+    // Upstream build on jsDelivr; it is only used when its SHA-256 matches the pinned original.
     const CDN_WASM = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.wasm';
-    let wasmBinary;
-    try {
-      const parts = await Promise.all(['core.0.wasm', 'core.1.wasm'].map(async name => {
-        const response = await fetch(new URL(name, base));
-        if (!response.ok) throw Error('local wasm missing');
-        return response.arrayBuffer();
-      }));
-      wasmBinary = await new Blob(parts).arrayBuffer();
-    } catch (localError) {
-      const response = await fetch(CDN_WASM);
-      if (!response.ok) throw Error('소프트웨어 변환 엔진을 내려받지 못했습니다.');
-      wasmBinary = await verifyEngine(await response.arrayBuffer());
-    }
-    return wasmBinary;
+    const response = await fetch(CDN_WASM);
+    if (!response.ok) throw Error('소프트웨어 변환 엔진을 내려받지 못했습니다.');
+    return verifyEngine(await response.arrayBuffer());
 }
 
 self.onmessage = async ({data: {file, outputHandle, mode, wasmModule}}) => {

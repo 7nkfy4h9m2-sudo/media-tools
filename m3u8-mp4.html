@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f3f4f6">
@@ -149,7 +149,13 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
 </main>
 <script>
 {
-const CDN = { core: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/' };
+// 변환 엔진(@ffmpeg/core 0.12.10, MP4 Converter와 같은 버전). CDN에서 받은 파일은 SHA-256이 원본과 같을 때만 실행한다.
+const ENGINE = {
+  js:   { local: 'ffmpeg/ffmpeg-core.js', cdn: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.js',
+          sha256: 'b266ab5b952555881dd6310663986994a182acb2b7ff25cf10a25f7a37ac2b21' },
+  wasm: { cdn: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.wasm',
+          sha256: '9f57947a5bd530d8f00c5b3f2cb2a3492faa7e5d823315342d6a8656d0a6b7b7' }
+};
 const $ = id => document.getElementById(id);
 const state = { master:null, media:null, audioMedia:null, ff:null, ctrl:null, url:'', outUrl:null };
 
@@ -501,10 +507,21 @@ function sniff(b) {
 }
 
 /* ---------- ffmpeg.wasm ---------- */
-async function blobURL(url, type) {
-  let r; try { r = await fetch(url); } catch { throw new UserError('변환 엔진(ffmpeg.wasm)을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
-  if (!r.ok) throw new UserError('변환 엔진 파일을 받지 못했습니다 (HTTP ' + r.status + ').');
-  return URL.createObjectURL(new Blob([await r.arrayBuffer()], { type }));
+async function sha256Hex(buffer) {
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buffer))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// 받은 파일이 원본과 바이트 단위로 같은지 확인한 뒤에만 Blob URL로 넘긴다.
+async function verifiedBlobURL(urls, sha256, type) {
+  let lastError = null;
+  for (const url of urls) {
+    let r;
+    try { r = await fetch(url); } catch (e) { lastError = e; continue; }
+    if (!r.ok) { lastError = new Error('HTTP ' + r.status); continue; }
+    const buffer = await r.arrayBuffer();
+    if (await sha256Hex(buffer) !== sha256) throw new UserError('변환 엔진 검증에 실패했습니다: 받은 파일이 원본과 다릅니다.');
+    return URL.createObjectURL(new Blob([buffer], { type }));
+  }
+  throw new UserError('변환 엔진(ffmpeg.wasm)을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.' + (lastError ? ' (' + lastError.message + ')' : ''));
 }
 const WORKER_SRC = `let core;
 self.onmessage = async ({ data:{ id, type, d } }) => {
@@ -548,7 +565,12 @@ function getFF(status) {
   return ffLoading || (ffLoading = (async () => {
     const ff = new FF(msg => { state.onLog && state.onLog(msg); });
     try {
-      const [core, wasm] = await Promise.all([blobURL(CDN.core + 'ffmpeg-core.js', 'text/javascript'), blobURL(CDN.core + 'ffmpeg-core.wasm', 'application/wasm')]);
+      // 온라인 페이지는 저장소의 core.js를 쓰고, 오프라인 사본(file://)은 CDN에서 받는다.
+      const jsUrls = location.protocol === 'file:' ? [ENGINE.js.cdn] : [ENGINE.js.local, ENGINE.js.cdn];
+      const [core, wasm] = await Promise.all([
+        verifiedBlobURL(jsUrls, ENGINE.js.sha256, 'text/javascript'),
+        verifiedBlobURL([ENGINE.wasm.cdn], ENGINE.wasm.sha256, 'application/wasm')
+      ]);
       await ff.load(core, wasm);
       return (state.ff = ff);
     } catch (e) { ff.w.terminate(); throw e instanceof UserError ? e : new UserError('변환 엔진을 시작하지 못했습니다: ' + e.message); }

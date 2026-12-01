@@ -1,6 +1,7 @@
 FFmpeg WebAssembly core, single-threaded (@ffmpeg/core 0.12.10)
 Distributed under GPL-2.0-or-later, with component notices in upstream sources.
-The two core.wasm parts concatenate to the unmodified upstream binary.
+ffmpeg-core.js is the unmodified upstream wrapper. The wasm binary is not stored here:
+pages fetch it from jsDelivr and run it only if its SHA-256 matches the pinned upstream file.
 
 Release, WebAssembly wrapper, build recipes and dependency revisions:
 https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.10

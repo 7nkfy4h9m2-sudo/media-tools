@@ -16,7 +16,8 @@
 
 - 각 도구는 **단일 HTML**(CSS·JS 인라인)이므로 그대로 저장해 오프라인으로 열 수 있습니다.
 - `libass/*.b64.txt`: MP4 Converter의 자막 엔진(libass-wasm 4.1.0). 온라인 페이지는 필요할 때 이 파일을 불러옵니다.
-- `ffmpeg/`: MP4 Converter 소프트웨어 변환용 워커·래퍼(@ffmpeg/core 0.12.10). wasm 본체는 CDN에서 받아 SHA-256으로 검증합니다.
+- `ffmpeg/`: 변환 엔진 래퍼(@ffmpeg/core 0.12.10, 원본 그대로)와 MP4 Converter 워커. MP4 Converter·M3U8 to MP4가 함께 씁니다. wasm 본체는 jsDelivr에서 받아 **SHA-256이 원본과 같을 때만** 실행합니다(M3U8 to MP4 오프라인 사본은 core.js도 CDN에서 받아 같은 방식으로 검증).
+- 모든 페이지에 최소 CSP(`object-src 'none'; base-uri 'none'; form-action 'none'`)를 넣었습니다. 인라인 스크립트·외부 연결은 기능상 필요해 막지 않습니다.
 - **MP4 Converter 오프라인 파일**(`mp4-offline.html`)은 저장소에 따로 두지 않습니다. 메인 화면의 ↓ 버튼을 누르면 `mp4.html`과 `libass/*.b64.txt`를 합쳐 브라우저에서 바로 만들어 저장합니다. 따라서 `mp4.html`만 고치면 오프라인 파일에도 자동 반영됩니다.
 
 ## 공통 블록
