@@ -151,7 +151,7 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
 {
 // 변환 엔진(@ffmpeg/core 0.12.10, MP4 Converter와 같은 버전). CDN에서 받은 파일은 SHA-256이 원본과 같을 때만 실행한다.
 const ENGINE = {
-  js:   { local: 'ffmpeg/ffmpeg-core.js', cdn: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.js',
+  js:   { local: 'ffmpeg/ffmpeg-core.js',
           sha256: 'b266ab5b952555881dd6310663986994a182acb2b7ff25cf10a25f7a37ac2b21' },
   wasm: { cdn: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.wasm',
           sha256: '9f57947a5bd530d8f00c5b3f2cb2a3492faa7e5d823315342d6a8656d0a6b7b7' }
@@ -565,10 +565,8 @@ function getFF(status) {
   return ffLoading || (ffLoading = (async () => {
     const ff = new FF(msg => { state.onLog && state.onLog(msg); });
     try {
-      // 온라인 페이지는 저장소의 core.js를 쓰고, 오프라인 사본(file://)은 CDN에서 받는다.
-      const jsUrls = location.protocol === 'file:' ? [ENGINE.js.cdn] : [ENGINE.js.local, ENGINE.js.cdn];
       const [core, wasm] = await Promise.all([
-        verifiedBlobURL(jsUrls, ENGINE.js.sha256, 'text/javascript'),
+        verifiedBlobURL([ENGINE.js.local], ENGINE.js.sha256, 'text/javascript'),
         verifiedBlobURL([ENGINE.wasm.cdn], ENGINE.wasm.sha256, 'application/wasm')
       ]);
       await ff.load(core, wasm);

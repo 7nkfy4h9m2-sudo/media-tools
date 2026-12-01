@@ -40,7 +40,6 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
     <a id="download" class="download" hidden>저장</a>
   </div>
 </section><details><summary>지원 형식 · 변환 주의사항</summary><p>애니메이션 WebP(2프레임 이상)는 프레임 순서·표시 시간·합성을 읽어 무음 MP4로 변환합니다. 반복 설정과 관계없이 한 주기만 출력하며 투명 영역은 검은색으로 합성합니다. H.264 호환을 위해 출력은 최소 16px 및 짝수 크기로 맞추며, 필요한 경우 오른쪽·아래에 검은 여백을 추가합니다. 0ms 프레임은 100ms, 10ms 미만은 10ms로 처리합니다. 실시간 녹화이므로 원본과 정확히 같은 프레임 수·타이밍을 보장하지 않습니다. 입력은 256 MB, 캔버스는 1,677만 픽셀까지 지원합니다.</p><ul class="muted"><li>이 HTML 파일을 저장한 후 데스크톱 브라우저에서 여세요. 외부 파일이나 라이브러리를 다운로드하지 않습니다.</li><li>입력 형식은 브라우저가 실제로 해독할 수 있는 코덱에 한정됩니다. AVI·MKV·일부 MOV는 변환되지 않을 수 있습니다. MP4 인코딩이 지원되지 않으면 오류로 안내합니다.</li><li>재생하면서 변환하므로 영상 길이만큼 시간이 필요합니다. 탭을 앞에 두고 화면 잠금·절전 모드를 피하세요. 백그라운드에서는 프레임 누락이 생길 수 있습니다.</li><li>출력은 원본 해상도로, 원본 영상의 새 프레임에 맞춰 다시 인코딩됩니다. 실시간 처리이므로 원본과 동일한 프레임 수·타이밍은 보장하지 않습니다. 화질 저하나 용량 증가가 있을 수 있으며 HDR·자막·복수 오디오 트랙 보존은 보장하지 않습니다.</li><li>큰 영상은 메모리 부족으로 실패할 수 있으므로 짧은 영상부터 시험하세요. 변환 후 영상과 소리를 확인하세요.</li><li>아이폰의 파일 앱 미리보기에서는 실행되지 않을 수 있습니다. HTML 실행과 파일 저장을 허용하는 브라우저 환경이 필요합니다.</li></ul></details><footer>선택한 동영상은 기기 안에서만 처리됩니다. 이 파일은 네트워크 연결을 차단하도록 구성되어 있습니다.</footer></main>
-<!-- Offline bundled engine; no CDN -->
 
 
 <script type="text/plain" id="engine-adapter">// All render requests use an explicit video timestamp. No worker-side playback clock.
@@ -166,13 +165,15 @@ function fontState(t){if(!usesAss(t))return {missing:[]};try{buildAss(t);const n
 function updateFontReport(t){fontPanel.hidden=!usesAss(t)&&t?.codec!=='SMI_RICH';$('fontreport').replaceChildren();const state=fontState(t);if(fontPanel.hidden)return state;if(t?.codec==='SMI_RICH'){$('fontreport').textContent='SMI는 기기 글꼴을 사용합니다. 원본 글꼴이 없으면 대체 글꼴로 표시될 수 있습니다. 같은 TTF·OTF 파일을 추가하면 더 정확하게 표시할 수 있습니다.';return state}if(state.error){$('fontreport').textContent=state.error;return state}const list=document.createElement('ul');for(const name of state.names){const row=document.createElement('li'),found=availableFont(name);row.textContent=name+' — '+(found.length?found.map(f=>f.origin+' / '+f.name).join(', '):'누락: 설치 후 동일 글꼴 파일을 위 앱에 추가하세요.');if(!found.length)row.className='error';list.append(row)}$('fontreport').append(list);const note=document.createElement('p');note.className='muted';note.textContent=state.missing.length?'필요한 글꼴 '+state.missing.length+'개를 확보할 때까지 변환을 차단합니다.':'필요한 글꼴 파일을 확보했습니다. 굵게·기울임 변형 파일도 함께 추가하면 합성된 대체 스타일을 줄일 수 있습니다.';$('fontreport').append(note);return state}
 $('fontfiles').onchange=async()=>{if(busy||fontBusy||subtitleBusy||assetBusy)return;fontBusy=true;setExternalDisabled(true);$('start').disabled=true;input.disabled=true;const errors=[];try{for(const f of $('fontfiles').files){try{extraFonts.push(await inspectFont(f,f.name,'직접 추가'))}catch(e){errors.push(e.message)}}$('fontmessage').textContent=errors.length?errors.join('\n'):'글꼴 파일 '+extraFonts.length+'개를 읽었습니다. 이 탭을 닫으면 다시 선택해야 합니다.';}finally{fontBusy=false;input.disabled=false;$('fontfiles').value='';subtitleChoice()}};
 
-async function engineText(id){const el=document.getElementById(id);if(el)return el.textContent.trim();const r=await fetch(new URL('libass/'+id+'.b64.txt',location.href));if(!r.ok)throw Error('자막 엔진을 내려받지 못했습니다.');return (await r.text()).trim()}
-async function rendererSource(){return new TextDecoder().decode(Uint8Array.from(atob(await engineText('engine-worker')),c=>c.charCodeAt(0)))}
+// 자막 엔진(libass-wasm 4.1.0): 워커 코드는 한 번만 받아 두고, wasm은 워커가 저장소에서 직접 받는다.
+const LIBASS_WORKER=new URL('libass/subtitles-octopus-worker.js',location.href).href,LIBASS_WASM=new URL('libass/subtitles-octopus-worker.wasm',location.href).href;
+let rendererSourcePromise=null;
+function rendererSource(){if(!rendererSourcePromise){rendererSourcePromise=fetch(LIBASS_WORKER).then(r=>{if(!r.ok)throw Error('자막 엔진을 내려받지 못했습니다.');return r.text()});rendererSourcePromise.catch(()=>{rendererSourcePromise=null})}return rendererSourcePromise}
 async function createRenderer(track,width,height){
  const fonts=[...attachedFonts,...externalFonts,...extraFonts];if(!fonts.length)throw Error('렌더러에서 사용할 글꼴 파일이 없습니다.');
  const offlineFonts=await Promise.all(fonts.map(async(f,i)=>({path:'font-'+i+'.bin',bytes:new Uint8Array(await f.blob.arrayBuffer())})));
- const paths=offlineFonts.map(f=>f.path);const wasm=await engineText('engine-wasm');
- const prefix='var Module={wasmBinary:Uint8Array.from(atob('+JSON.stringify(wasm)+'),function(c){return c.charCodeAt(0)}),postRun:[function(){postMessage({target:"offline-ready"})}],onAbort:function(e){postMessage({target:"offline-error",message:String(e)})}};\n';
+ const paths=offlineFonts.map(f=>f.path);
+ const prefix='var Module={locateFile:function(p){return /\\.wasm$/.test(p)?'+JSON.stringify(LIBASS_WASM)+':p},postRun:[function(){postMessage({target:"offline-ready"})}],onAbort:function(e){postMessage({target:"offline-error",message:String(e)})}};\n';
  const code=prefix+(await rendererSource())+'\n'+document.getElementById('engine-adapter').textContent;
  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));const worker=new Worker(url);let pending=null,dead=false,initTimer;
  const ready=new Promise((resolve,reject)=>{pending={resolve,reject};initTimer=setTimeout(()=>reject(Error('자막 엔진 준비 시간이 초과되었습니다.')),30000)});
@@ -635,7 +636,6 @@ const softwareMode=document.createElement('label');
 softwareMode.className='software-toggle';
 softwareMode.innerHTML='<input type="checkbox" id="softwareDecode"><span>소프트웨어 변환 우선</span>';
 $('software-options').append(softwareMode);
-softwareMode.hidden=location.protocol==='file:';
 
 function loadConversionVideo(file){
  if(inputURL)URL.revokeObjectURL(inputURL);
@@ -663,7 +663,7 @@ let savedOutput=null;
 let storageDirectory;
 
 async function makeTemporaryMP4(){
- if(location.protocol==='file:'||!navigator.storage?.getDirectory)return null;
+ if(!navigator.storage?.getDirectory)return null;
  storageDirectory??=navigator.storage.getDirectory()
   .then(root=>root.getDirectoryHandle('media-tools-mp4',{create:true}))
   .catch(error=>{storageDirectory=null;throw error;});
@@ -748,7 +748,6 @@ function postToEngine(worker,message,onFail){
  });
 }
 function softwareConvert(file,temp,mode){
- if(location.protocol==='file:')throw Error('소프트웨어 변환은 온라인 페이지에서 사용할 수 있습니다.');
  if(file.size>softwareMax)throw Error('소프트웨어 변환은 4 GiB 이하 원본 파일을 지원합니다.');
  if(!temp&&file.size>memoryMax)throw Error('200 MiB를 넘는 소프트웨어 변환에는 브라우저 전용 저장소가 필요합니다.');
  status('소프트웨어 변환 엔진을 불러오는 중입니다…');
@@ -797,7 +796,7 @@ function updateFastSave(){
 }
 
 function probeFastSave(file){
- if(location.protocol==='file:'||!window.Worker||file.size>softwareMax
+ if(!window.Worker||file.size>softwareMax
    ||(file.size>memoryMax&&!navigator.storage?.getDirectory))return;
  try{
   const worker=new Worker(new URL('./ffmpeg/decode-worker.js',location.href));
@@ -913,7 +912,7 @@ $('start').onclick=async()=>{
   const staging=document.createElement('canvas');staging.width=canvas.width;staging.height=canvas.height;const stageCtx=staging.getContext('2d',{alpha:false});
   if(usesAss(chosen)){status('자막 스타일과 글꼴을 준비하는 중입니다…');renderer=await createRenderer(chosen,canvas.width,canvas.height);if(cancelled)throw Error('변환을 취소했습니다.');}
   stream=canvas.captureStream(0);captureTrack=stream.getVideoTracks()[0];if(!captureTrack||typeof captureTrack.requestFrame!=='function')throw Error('이 브라우저는 원본 프레임에 맞춘 캡처를 지원하지 않습니다.');source=ctx.createMediaElementSource(video);const audioOut=ctx.createMediaStreamDestination();source.connect(audioOut);audioOut.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-  if(location.protocol!=='file'){
+  {
    try{
     recordingTemp=await makeTemporaryMP4();
     if(!recordingTemp?.handle.createWritable)throw Error('이 브라우저는 녹화 파일의 순차 저장을 지원하지 않습니다.');
@@ -1939,7 +1938,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-</pre></details><script data-ui-only>(()=>{const slot=document.getElementById('ui-settings-slot'),settings=document.getElementById('subtitle-settings');if(slot&&settings){settings.open=false;slot.append(settings)}document.querySelectorAll('#table tbody tr').forEach(labelRow);const rows=document.getElementById('rows');if(rows)new MutationObserver(()=>rows.querySelectorAll('tr').forEach(labelRow)).observe(rows,{childList:true,subtree:true});function labelRow(row){const labels=['파일','해상도','크기','상태','작업'];[...row.children].forEach((td,i)=>{if(td.dataset.label!==labels[i])td.dataset.label=labels[i]})}})();</script><script>if(location.protocol==='file:')document.querySelectorAll('.media-home').forEach(link=>{link.hidden=true});</script><script data-ios-accept-fix>(()=>{
+</pre></details><script data-ui-only>(()=>{const slot=document.getElementById('ui-settings-slot'),settings=document.getElementById('subtitle-settings');if(slot&&settings){settings.open=false;slot.append(settings)}document.querySelectorAll('#table tbody tr').forEach(labelRow);const rows=document.getElementById('rows');if(rows)new MutationObserver(()=>rows.querySelectorAll('tr').forEach(labelRow)).observe(rows,{childList:true,subtree:true});function labelRow(row){const labels=['파일','해상도','크기','상태','작업'];[...row.children].forEach((td,i)=>{if(td.dataset.label!==labels[i])td.dataset.label=labels[i]})}})();</script><script data-ios-accept-fix>(()=>{
 /* iPhone·iPad Safari는 iOS가 모르는 확장자(ASS·SSA·SMI·SUP·IDX·SUB·TTC 등)를 accept 목록에 있어도 회색으로 막음.
    iOS에서만 아래 입력의 accept 제한을 풀고, 확장자 검사는 기존 불러오기 코드가 담당함. */
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

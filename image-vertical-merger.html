@@ -71,7 +71,7 @@ $('drop').ondragover=e=>{e.preventDefault();if(!busy&&dragId===null)$('drop').cl
  });
  list.addEventListener('pointercancel',()=>{drag=null;list.querySelectorAll('.target').forEach(x=>x.classList.remove('target'))});
 })();
-</script><script>if(location.protocol==='file:')document.querySelectorAll('.media-home').forEach(link=>{link.hidden=true});</script><script data-paste>/* Ctrl+V / Cmd+V: add images from the clipboard (screenshots, copied images). */
+</script><script data-paste>/* Ctrl+V / Cmd+V: add images from the clipboard (screenshots, copied images). */
 (()=>{const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/bmp':'bmp'};
 document.addEventListener('paste',e=>{const t=e.target;if(t instanceof HTMLTextAreaElement||t?.isContentEditable||(t instanceof HTMLInputElement&&t.type!=='file'))return;
 const files=[...(e.clipboardData?.files||[])].filter(f=>ext[f.type]);if(!files.length)return;e.preventDefault();
