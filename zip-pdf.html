@@ -480,6 +480,17 @@ const MtZip = (() => {
       return value.toFixed(value < 10 ? 1 : 0) + " " + units[unit];
     }
 
+    // iOS·macOS Safari(WebKit)는 PDF 링크를 내려받지 않고 페이지 안에서 열려고 하다가
+    // 여러 조각으로 된 Blob을 다루지 못해 오류가 난다. 하나로 합친 뒤 다운로드 전용 형식으로 넘긴다.
+    const ua = navigator.userAgent;
+    const appleWebKit = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+      || (/AppleWebKit/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS|Android/.test(ua));
+
+    async function downloadableBlob(blob) {
+      if (!appleWebKit) return blob;
+      return new Blob([await blob.arrayBuffer()], { type: "application/octet-stream" });
+    }
+
     function pdfName(file) {
       return file.name.replace(/\.(zip|cbz)$/i, "") + ".pdf";
     }
@@ -637,6 +648,7 @@ const MtZip = (() => {
             progress.value = done;
             announce(`${prefix}${job.file.name}: 이미지 ${Math.min(done + 1, count)}/${count} 처리 중`);
           });
+          result.blob = await downloadableBlob(result.blob);
           Object.assign(job, result, { state: "done", url: URL.createObjectURL(result.blob) });
           saveBlob(job.url, pdfName(job.file));
           made++;
