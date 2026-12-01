@@ -131,7 +131,7 @@ const MtZip = (() => {
     const start = entry.localOffset + 30 + header.getUint16(26, true) + header.getUint16(28, true);
     const data = file.slice(start, start + entry.compressedSize);
     const blob = entry.method === 0 ? data
-      : await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+      : new Blob([await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()]);
     if (blob.size !== entry.originalSize) throw new Error("압축 해제 크기가 맞지 않습니다.");
     return blob;
   }
@@ -258,12 +258,12 @@ const MtZip = (() => {
       }
       const channels = gray ? 1 : 3;
       const colorWriter = new CompressionStream("deflate");
-      const colorResult = new Response(colorWriter.readable).blob();
+      const colorResult = new Response(colorWriter.readable).arrayBuffer();
       const colorSink = colorWriter.writable.getWriter();
       let alphaSink = null, alphaResult = null;
       if (alpha) {
         const alphaWriter = new CompressionStream("deflate");
-        alphaResult = new Response(alphaWriter.readable).blob();
+        alphaResult = new Response(alphaWriter.readable).arrayBuffer();
         alphaSink = alphaWriter.writable.getWriter();
       }
       for (let top = 0; top < height; top += stripHeight) {
@@ -289,8 +289,8 @@ const MtZip = (() => {
         width, height, orientation: 1,
         filter: "FlateDecode",
         colorSpace: gray ? "DeviceGray" : "DeviceRGB",
-        data: await colorResult,
-        mask: alphaResult ? await alphaResult : null
+        data: new Uint8Array(await colorResult),
+        mask: alphaResult ? new Uint8Array(await alphaResult) : null
       };
     }
 
@@ -302,7 +302,7 @@ const MtZip = (() => {
           filter: "DCTDecode",
           colorSpace: jpeg.components === 1 ? "DeviceGray" : jpeg.components === 3 ? "DeviceRGB" : "DeviceCMYK",
           decode: jpeg.components === 4 && jpeg.adobe ? "[1 0 1 0 1 0 1 0]" : "",
-          data: new Blob([bytes]),
+          data: bytes,
           mask: null
         };
       }
@@ -386,7 +386,12 @@ const MtZip = (() => {
         let table = `xref\n0 ${this.offsets.length}\n0000000000 65535 f \n`;
         for (let id = 1; id < this.offsets.length; id++) table += String(this.offsets[id]).padStart(10, "0") + " 00000 n \n";
         this.write(table + `trailer\n<< /Size ${this.offsets.length} /Root ${rootId} 0 R /Info ${infoId} 0 R >>\nstartxref\n${start}\n%%EOF\n`);
-        return new Blob(this.parts, { type: "application/pdf" });
+        if (!appleWebKit) return new Blob(this.parts, { type: "application/pdf" });
+        // Safari: 조각을 메모리 버퍼 하나로 합쳐(다시 읽지 않고 바로 복사) 다운로드 전용 형식으로 넘긴다.
+        const merged = new Uint8Array(this.size);
+        let at = 0;
+        for (const part of this.parts.splice(0)) { merged.set(part, at); at += part.byteLength; }
+        return new Blob([merged], { type: "application/octet-stream" });
       }
     }
 
@@ -486,9 +491,12 @@ const MtZip = (() => {
     const appleWebKit = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
       || (/AppleWebKit/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS|Android/.test(ua));
 
-    async function downloadableBlob(blob) {
-      if (!appleWebKit) return blob;
-      return new Blob([await blob.arrayBuffer()], { type: "application/octet-stream" });
+    function friendlyError(error) {
+      if (error?.name === "NotReadableError") {
+        return "파일을 읽지 못했습니다. 기기 메모리가 부족하거나, iCloud 등에서 아직 다 내려받지 않은 ZIP일 수 있습니다. ZIP을 기기에 저장한 뒤 다시 시도하거나 더 작은 ZIP으로 나눠 주세요.";
+      }
+      if (error?.name === "RangeError") return "메모리가 부족해 PDF를 만들 수 없습니다. 더 작은 ZIP으로 나눠 주세요.";
+      return error?.message || "변환할 수 없습니다.";
     }
 
     function pdfName(file) {
@@ -648,12 +656,11 @@ const MtZip = (() => {
             progress.value = done;
             announce(`${prefix}${job.file.name}: 이미지 ${Math.min(done + 1, count)}/${count} 처리 중`);
           });
-          result.blob = await downloadableBlob(result.blob);
           Object.assign(job, result, { state: "done", url: URL.createObjectURL(result.blob) });
           saveBlob(job.url, pdfName(job.file));
           made++;
         } catch (error) {
-          Object.assign(job, { state: "failed", error: error.message || "변환할 수 없습니다." });
+          Object.assign(job, { state: "failed", error: friendlyError(error) });
           failed++;
         }
         render();

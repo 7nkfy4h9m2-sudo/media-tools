@@ -139,7 +139,7 @@ const MtZip = (() => {
     const start = entry.localOffset + 30 + header.getUint16(26, true) + header.getUint16(28, true);
     const data = file.slice(start, start + entry.compressedSize);
     const blob = entry.method === 0 ? data
-      : await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+      : new Blob([await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()]);
     if (blob.size !== entry.originalSize) throw new Error("압축 해제 크기가 맞지 않습니다.");
     return blob;
   }
