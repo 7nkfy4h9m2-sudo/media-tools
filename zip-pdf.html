@@ -38,6 +38,7 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
       </div>
       <div class="work-footer">
         <button id="convert" type="button" disabled>PDF 만들기</button>
+        <button id="save-all" class="download" type="button" hidden>모두 저장</button>
       </div>
     </section>
   </main>
@@ -496,6 +497,12 @@ const MtZip = (() => {
     const drop = document.querySelector("#drop");
     const picker = document.querySelector("#picker");
     const convert = document.querySelector("#convert");
+    const saveAll = document.querySelector("#save-all");
+    // iOS·macOS Safari는 자동 다운로드마다 확인 창을 띄우고, 그 사이 선택한 ZIP을 다시 읽지 못해
+    // 다음 변환이 실패할 수 있다. Safari에서는 변환 중 자동 저장을 하지 않고, 끝난 뒤 공유 시트로 한 번에 저장한다.
+    const shareFiles = files => {
+      try { return appleWebKit && typeof navigator.share === "function" && navigator.canShare?.({ files }); } catch { return false; }
+    };
     const status = document.querySelector("#status");
     const progress = document.querySelector("#progress");
     const total = document.querySelector("#total");
@@ -601,6 +608,10 @@ const MtZip = (() => {
       total.textContent = `${jobs.length}개`;
       toJpeg.disabled = busy;
       convert.disabled = busy || pending === 0 || !supported;
+      const doneCount = jobs.filter(job => job.state === "done").length;
+      saveAll.hidden = !appleWebKit || doneCount === 0;
+      saveAll.disabled = busy;
+      saveAll.textContent = doneCount > 1 ? `모두 저장 (${doneCount}개)` : "저장";
       drop.disabled = busy;
     }
 
@@ -671,6 +682,24 @@ const MtZip = (() => {
       if (!busy) addFiles([...event.dataTransfer.files]);
     });
 
+    saveAll.addEventListener("click", async () => {
+      const done = jobs.filter(job => job.state === "done");
+      if (!done.length || busy) return;
+      const files = done.map(job => new File([job.blob], pdfName(job.file), { type: "application/pdf" }));
+      if (shareFiles(files)) {
+        try {
+          await navigator.share({ files });
+          announce(`PDF ${files.length}개를 공유 시트로 넘겼습니다.`);
+          return;
+        } catch (error) {
+          if (error?.name === "AbortError") return;
+        }
+      }
+      // 공유 시트를 쓸 수 없으면(용량 초과 등) 첫 파일부터 하나씩 내려받는다. 이어지는 파일은 목록의 ‘저장’으로 받는다.
+      saveBlob(done[0].url, pdfName(done[0].file));
+      if (done.length > 1) announce("한 번에 저장할 수 없어 첫 PDF만 내려받았습니다. 나머지는 목록의 ‘저장’을 눌러 주세요.", true);
+    });
+
     convert.addEventListener("click", async () => {
       if (busy) return;
       const queue = jobs.filter(job => job.state === "ready");
@@ -688,7 +717,7 @@ const MtZip = (() => {
             announce(`${prefix}${job.file.name}\n이미지 ${Math.min(done + 1, count)}/${count} 처리 중`);
           }, { toJpeg: toJpeg.checked });
           Object.assign(job, result, { state: "done", url: URL.createObjectURL(result.blob) });
-          saveBlob(job.url, pdfName(job.file));
+          if (!appleWebKit) saveBlob(job.url, pdfName(job.file));
           made++;
         } catch (error) {
           Object.assign(job, { state: "failed", error: friendlyError(error) });
@@ -698,7 +727,8 @@ const MtZip = (() => {
       }
       busy = false;
       render();
-      if (!failed) announce(`PDF ${made}개 저장을 시작했습니다. 목록의 ‘저장’으로 다시 받을 수 있습니다.`);
+      if (!failed && appleWebKit) announce(`PDF ${made}개를 만들었습니다. ‘${saveAll.textContent}’을 누르고 ‘파일에 저장’을 고르면 한 번에 저장됩니다.`);
+      else if (!failed) announce(`PDF ${made}개 저장을 시작했습니다. 목록의 ‘저장’으로 다시 받을 수 있습니다.`);
       else announce(`PDF ${made}개를 만들었고 ${failed}개는 실패했습니다. 목록에서 원인을 확인해 주세요.`, made === 0);
     });
 
