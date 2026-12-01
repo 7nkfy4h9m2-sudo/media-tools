@@ -514,17 +514,21 @@ const MtZip = (() => {
     const convert = document.querySelector("#convert");
     const saveAll = document.querySelector("#save-all");
     // 공유 시트는 넘긴 파일을 모두 복사한 뒤에야 뜨므로, 한 번에 넘기는 양을 제한해 묶음별로 저장한다.
+    // 준비에 실패하면 묶음 크기를 절반씩 줄인다(새로 변환하면 기본값으로 돌아간다).
     const SHARE_MAX_FILES = 5;
     const SHARE_MAX_BYTES = 500 * 1024 * 1024;
+    let shareMaxFiles = SHARE_MAX_FILES;
+    let shareMaxBytes = SHARE_MAX_BYTES;
     let sharing = false;
-    let saveIndex = 0;
-    let saveKey = "";
 
+    const doneJobs = () => jobs.filter(item => item.state === "done");
+
+    // 아직 넘기지 않은 PDF를 묶는다.
     function saveBatches() {
       const batches = [];
       let current = [], bytes = 0;
-      for (const job of jobs.filter(item => item.state === "done")) {
-        if (current.length && (current.length >= SHARE_MAX_FILES || bytes + job.blob.size > SHARE_MAX_BYTES)) {
+      for (const job of doneJobs().filter(item => !item.shared)) {
+        if (current.length && (current.length >= shareMaxFiles || bytes + job.blob.size > shareMaxBytes)) {
           batches.push(current);
           current = [];
           bytes = 0;
@@ -650,13 +654,9 @@ const MtZip = (() => {
       convert.disabled = busy || pending === 0 || !supported;
       const doneCount = jobs.filter(job => job.state === "done").length;
       saveAll.hidden = !appleWebKit || doneCount === 0;
-      const batches = saveBatches();
-      const key = batches.flat().map(job => job.id).join(",");
-      if (key !== saveKey) { saveKey = key; saveIndex = 0; }
       saveAll.disabled = busy || sharing;
       saveAll.setAttribute("aria-busy", String(sharing));
-      if (batches.length > 1) saveAll.textContent = `저장 ${saveIndex + 1}/${batches.length} (${batches[saveIndex].length}개)`;
-      else saveAll.textContent = doneCount > 1 ? `모두 저장 (${doneCount}개)` : "저장";
+      saveAll.textContent = saveLabel();
       drop.disabled = busy;
     }
 
@@ -732,12 +732,23 @@ const MtZip = (() => {
       if (!busy) addFiles([...event.dataTransfer.files]);
     });
 
-    saveAll.addEventListener("click", async () => {
+    // 예: ‘저장 (5개)’, 나눠야 하면 ‘저장 6~10 / 12’, 모두 넘긴 뒤에는 ‘다시 저장 (12개)’
+    function saveLabel() {
+      const done = doneJobs();
       const batches = saveBatches();
-      if (!batches.length || busy || sharing) return;
-      const index = Math.min(saveIndex, batches.length - 1);
-      const batch = batches[index];
-      const label = batches.length > 1 ? ` ${index + 1}/${batches.length}` : "";
+      if (!batches.length) return `다시 저장 (${done.length}개)`;
+      const sent = done.length - batches.flat().length;
+      if (sent === 0 && batches.length === 1) return done.length > 1 ? `모두 저장 (${done.length}개)` : "저장";
+      const first = sent + 1, last = sent + batches[0].length;
+      return `저장 ${first === last ? first : first + "~" + last} / ${done.length}`;
+    }
+
+    saveAll.addEventListener("click", async () => {
+      if (busy || sharing || !doneJobs().length) return;
+      if (!saveBatches().length) doneJobs().forEach(job => { job.shared = false; });
+      const batches = saveBatches();
+      const batch = batches[0];
+      const label = batches.length > 1 || batch.length < doneJobs().length ? ` (${saveLabel().replace(/^저장 /, "")})` : "";
       const files = batch.map(job => new File([job.blob], pdfName(job.file), { type: "application/pdf" }));
       const bytes = batch.reduce((sum, job) => sum + job.blob.size, 0);
       if (shareFiles(files)) {
@@ -748,18 +759,25 @@ const MtZip = (() => {
         announce(`공유 시트 준비 중${label} · PDF ${files.length}개 · ${formatSize(bytes)}\n용량이 크면 몇 초 이상 걸릴 수 있습니다.`);
         try {
           await shared;
-          saveIndex = index + 1;
-          if (saveIndex < batches.length) {
-            announce(`PDF ${files.length}개를 넘겼습니다(${index + 1}/${batches.length}). 이어서 ‘저장 ${saveIndex + 1}/${batches.length}’을 눌러 주세요.`);
+          batch.forEach(job => { job.shared = true; });
+          const rest = saveBatches();
+          if (rest.length) {
+            announce(`PDF ${files.length}개를 넘겼습니다. 이어서 ‘${saveLabel()}’을 눌러 주세요.`);
           } else {
-            saveIndex = 0;
-            announce(batches.length > 1 ? `PDF를 모두 넘겼습니다(${batches.length}번에 나눠 저장).` : `PDF ${files.length}개를 공유 시트로 넘겼습니다.`);
+            announce(`PDF ${doneJobs().length}개를 모두 넘겼습니다.`);
           }
         } catch (error) {
-          if (error?.name === "AbortError") {
-            announce(`공유 시트가 닫혔거나 준비하지 못했습니다(${formatSize(bytes)}). 다시 누르면 같은 묶음부터 다시 시도합니다.`, true);
+          const detail = `${error?.name || "Error"}${error?.message ? ": " + error.message : ""}`;
+          if (error?.name === "AbortError" && batch.length > 1) {
+            // 시트가 뜨지 않았을 수 있으므로 묶음을 절반으로 줄여 다시 시도하게 한다.
+            shareMaxFiles = Math.max(1, Math.ceil(batch.length / 2));
+            shareMaxBytes = Math.max(1, Math.floor(bytes / 2));
+            announce(`공유 시트를 열지 못했습니다(${formatSize(bytes)}). 묶음을 줄였으니 ‘${saveLabel()}’을 다시 눌러 주세요.\n${detail}`, true);
+          } else if (error?.name === "AbortError") {
+            shareMaxBytes = Math.max(1, Math.floor(bytes / 2));
+            announce(`공유 시트를 열지 못했습니다(${formatSize(bytes)}). 다시 눌러도 안 되면 목록의 ‘저장’으로 이 파일을 받아 주세요.\n${detail}`, true);
           } else {
-            announce(`공유 시트를 열 수 없습니다. 목록의 ‘저장’으로 하나씩 받아 주세요. (${error?.name || "오류"})`, true);
+            announce(`공유 시트를 열 수 없습니다. 목록의 ‘저장’으로 하나씩 받아 주세요.\n${detail}`, true);
           }
         } finally {
           sharing = false;
@@ -776,6 +794,8 @@ const MtZip = (() => {
       if (busy) return;
       const queue = jobs.filter(job => job.state === "ready");
       busy = true;
+      shareMaxFiles = SHARE_MAX_FILES;
+      shareMaxBytes = SHARE_MAX_BYTES;
       let made = 0, failed = 0;
       for (const [position, job] of queue.entries()) {
         if (!jobs.includes(job)) continue;
