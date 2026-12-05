@@ -233,6 +233,185 @@ const MtZip = (() => {
       return 0;
     }
 
+    // ICC 프로파일 머리말을 확인해 색 성분 수를 돌려준다(PDF ICCBased의 /N). 맞지 않으면 0.
+    function iccComponents(profile) {
+      if (!profile || profile.length < 132 || String.fromCharCode(...profile.subarray(36, 40)) !== "acsp") return 0;
+      return { "RGB ": 3, "GRAY": 1, "CMYK": 4 }[String.fromCharCode(...profile.subarray(16, 20))] || 0;
+    }
+
+    // JPEG 화질에 영향 없는 부분만 덜어낸다. 압축된 화상 데이터(스캔)는 바이트 그대로 둔다.
+    // 버림: EXIF·XMP(APP1, 방향은 미리 읽어 페이지 행렬로 반영), MPF·기타 APPn, 주석(COM), 파일 끝 뒤 덧붙은 데이터(모션 포토 영상 등).
+    // 남김: JFIF(APP0), Adobe(APP14, CMYK·색 변환 판단에 필요), 표·프레임·스캔 등 디코딩에 필요한 모든 마커.
+    // ICC(APP2)는 PDF의 ICCBased 색 공간으로 옮겨 PDF 뷰어에서도 브라우저와 같은 색으로 보이게 한다.
+    function slimJpeg(bytes, components) {
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      const keep = [[0, 2]], iccParts = [];
+      let at = 2, ended = false;
+      while (at + 2 <= bytes.length) {
+        if (bytes[at] !== 0xff) return null;
+        const marker = bytes[at + 1];
+        if (marker === 0xff) { at++; continue; }
+        if (marker === 0xd9) { keep.push([at, at + 2]); ended = true; break; }
+        if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { keep.push([at, at + 2]); at += 2; continue; }
+        if (at + 4 > bytes.length) return null;
+        const end = at + 2 + view.getUint16(at + 2);
+        if (end > bytes.length || end < at + 4) return null;
+        const body = at + 4;
+        if (marker === 0xe2 && end - body > 14 && String.fromCharCode(...bytes.subarray(body, body + 12)) === "ICC_PROFILE\0") {
+          iccParts.push({ order: bytes[body + 12], data: bytes.subarray(body + 14, end) });
+        } else if (marker === 0xe0 || marker === 0xee || !((marker >= 0xe1 && marker <= 0xef) || marker === 0xfe)) {
+          keep.push([at, end]);
+        }
+        at = end;
+        if (marker === 0xda) {
+          // 스캔 데이터: 0xFF 뒤에 0x00(바이트 채움)이나 RST가 아니면 다음 마커다.
+          let scan = at;
+          while (scan + 1 < bytes.length && !(bytes[scan] === 0xff && bytes[scan + 1] !== 0x00 && !(bytes[scan + 1] >= 0xd0 && bytes[scan + 1] <= 0xd7))) scan++;
+          if (scan + 1 >= bytes.length) return null;
+          keep.push([at, scan]);
+          at = scan;
+        }
+      }
+      if (!ended) return null;
+      let size = 0;
+      for (const [start, end] of keep) size += end - start;
+      const data = new Uint8Array(size);
+      let offset = 0;
+      for (const [start, end] of keep) { data.set(bytes.subarray(start, end), offset); offset += end - start; }
+      let icc = null;
+      if (iccParts.length) {
+        iccParts.sort((a, b) => a.order - b.order);
+        const profile = new Uint8Array(iccParts.reduce((n, part) => n + part.data.length, 0));
+        let p = 0;
+        for (const part of iccParts) { profile.set(part.data, p); p += part.data.length; }
+        if (iccComponents(profile) === components) icc = profile;
+      }
+      return { data, icc };
+    }
+
+    // 무손실로 풀어 길이와 행 필터 번호만 확인한다(풀린 데이터는 보관하지 않음).
+    async function checkPngData(chunks, rowBytes, height) {
+      const stream = new Blob(chunks).stream().pipeThrough(new DecompressionStream("deflate"));
+      const reader = stream.getReader();
+      const stride = rowBytes + 1, total = stride * height;
+      let seen = 0;
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          for (let row = Math.ceil(seen / stride) * stride; row < seen + value.length; row += stride) {
+            if (row >= total || value[row - seen] > 4) return false;
+          }
+          seen += value.length;
+          if (seen > total) return false;
+        }
+      } catch {
+        return false;
+      }
+      return seen === total;
+    }
+
+    async function inflateBytes(data) {
+      return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+    }
+
+    // PNG는 PDF가 같은 압축 방식(deflate + PNG 예측 필터)을 지원하므로 압축 데이터(IDAT)를 다시 압축하지 않고 넣는다.
+    // 투명도·애니메이션·인터레이스·EXIF 방향, sRGB와 다른 감마·색도가 있으면 null(기존 디코딩 경로)로 보낸다.
+    async function inspectPng(bytes) {
+      const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+      if (bytes.length < 45 || signature.some((value, i) => bytes[i] !== value)) return null;
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      let at = 8, header = null, palette = null, iccChunk = null, srgb = false, gamma = 0, chroma = null, ended = false;
+      const idat = [];
+      while (at + 12 <= bytes.length) {
+        const length = view.getUint32(at), body = at + 8, end = body + length;
+        const type = String.fromCharCode(...bytes.subarray(at + 4, at + 8));
+        if (end + 4 > bytes.length) return null;
+        if (type === "IHDR") {
+          if (length !== 13 || header) return null;
+          header = { width: view.getUint32(body), height: view.getUint32(body + 4), depth: bytes[body + 8],
+            color: bytes[body + 9], compression: bytes[body + 10], filter: bytes[body + 11], interlace: bytes[body + 12] };
+        } else if (type === "PLTE") palette = bytes.subarray(body, end);
+        else if (type === "IDAT") idat.push(bytes.subarray(body, end));
+        else if (type === "iCCP") iccChunk = bytes.subarray(body, end);
+        else if (type === "sRGB") srgb = true;
+        else if (type === "gAMA" && length === 4) gamma = view.getUint32(body);
+        else if (type === "cHRM" && length === 32) chroma = Array.from({ length: 8 }, (_, i) => view.getUint32(body + i * 4));
+        else if (type === "tRNS" || type === "acTL" || type === "eXIf") return null;
+        else if (type === "IEND") { ended = true; break; }
+        at = end + 4;
+      }
+      if (!ended || !header || !idat.length || header.compression || header.filter || header.interlace) return null;
+      const { width, height, depth, color } = header;
+      const supported = color === 0 ? [1, 2, 4, 8, 16].includes(depth)
+        : color === 2 ? depth === 8 || depth === 16
+        : color === 3 ? [1, 2, 4, 8].includes(depth) && palette && palette.length % 3 === 0 && palette.length >= 3
+        : false;
+      if (!supported || !width || !height) return null;
+      let icc = null;
+      if (iccChunk) {
+        const nameEnd = iccChunk.indexOf(0);
+        if (nameEnd < 1 || nameEnd > 79 || iccChunk[nameEnd + 1] !== 0) return null;
+        try { icc = await inflateBytes(iccChunk.subarray(nameEnd + 2)); } catch { return null; }
+        if (iccComponents(icc) !== (color === 0 ? 1 : 3)) return null;
+      } else if (!srgb) {
+        // 브라우저는 gAMA·cHRM으로 색을 보정한다. sRGB와 사실상 같을 때만 그대로 넣는다.
+        if (gamma && Math.abs(gamma - 45455) > 500) return null;
+        const srgbChroma = [31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000];
+        if (chroma && chroma.some((value, i) => Math.abs(value - srgbChroma[i]) > 1000)) return null;
+      }
+      const colors = color === 2 ? 3 : 1;
+      const rowBytes = Math.ceil(width * colors * depth / 8);
+      if (!(await checkPngData(idat, rowBytes, height))) return null;
+      let size = 0;
+      for (const chunk of idat) size += chunk.length;
+      const data = new Uint8Array(size);
+      let offset = 0;
+      for (const chunk of idat) { data.set(chunk, offset); offset += chunk.length; }
+      return {
+        width, height, orientation: 1,
+        filter: "FlateDecode",
+        colorSpace: color === 0 ? "DeviceGray" : "DeviceRGB",
+        palette: color === 3 ? palette : null,
+        bits: depth,
+        decodeParms: `<< /Predictor 15 /Colors ${colors} /BitsPerComponent ${depth} /Columns ${width} >>`,
+        icc, data, mask: null
+      };
+    }
+
+    // PNG 예측 필터(None·Sub·Up·Average·Paeth 중 행마다 가장 작은 쪽)를 붙여 deflate 효율을 높인다. 픽셀 값은 바뀌지 않는다.
+    function filterRows(src, rowBytes, bpp, prev) {
+      const rows = src.length / rowBytes, out = new Uint8Array(rows * (rowBytes + 1));
+      const cost = v => (v & 255) < 128 ? v & 255 : 256 - (v & 255);
+      for (let r = 0, o = 0; r < rows; r++, o += rowBytes + 1) {
+        const cur = src.subarray(r * rowBytes, (r + 1) * rowBytes);
+        const sums = [0, 0, 0, 0, 0];
+        for (let i = 0; i < rowBytes; i++) {
+          const x = cur[i], a = i >= bpp ? cur[i - bpp] : 0, b = prev[i], c = i >= bpp ? prev[i - bpp] : 0;
+          const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+          sums[0] += cost(x); sums[1] += cost(x - a); sums[2] += cost(x - b); sums[3] += cost(x - ((a + b) >> 1));
+          sums[4] += cost(x - (pa <= pb && pa <= pc ? a : pb <= pc ? b : c));
+        }
+        let type = 0;
+        for (let f = 1; f < 5; f++) if (sums[f] < sums[type]) type = f;
+        out[o] = type;
+        for (let i = 0; i < rowBytes; i++) {
+          const x = cur[i], a = i >= bpp ? cur[i - bpp] : 0, b = prev[i], c = i >= bpp ? prev[i - bpp] : 0;
+          let predicted = 0;
+          if (type === 1) predicted = a;
+          else if (type === 2) predicted = b;
+          else if (type === 3) predicted = (a + b) >> 1;
+          else if (type === 4) {
+            const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+            predicted = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+          }
+          out[o + 1 + i] = x - predicted;
+        }
+        prev.set(cur);
+      }
+      return out;
+    }
+
     function drawingCanvas() {
       const canvas = document.createElement("canvas");
       return { canvas, context: canvas.getContext("2d", { willReadFrequently: true }) };
@@ -262,15 +441,13 @@ const MtZip = (() => {
         }
       }
       const channels = gray ? 1 : 3;
-      const colorWriter = new CompressionStream("deflate");
-      const colorResult = new Response(colorWriter.readable).arrayBuffer();
-      const colorSink = colorWriter.writable.getWriter();
-      let alphaSink = null, alphaResult = null;
-      if (alpha) {
-        const alphaWriter = new CompressionStream("deflate");
-        alphaResult = new Response(alphaWriter.readable).arrayBuffer();
-        alphaSink = alphaWriter.writable.getWriter();
-      }
+      // 예측 필터를 붙인 것과 안 붙인 것을 함께 압축해 더 작은 쪽을 쓴다(사진은 필터, 단색 면이 넓은 그림은 무필터가 유리한 경우가 많다).
+      const deflater = () => {
+        const writer = new CompressionStream("deflate");
+        return { result: new Response(writer.readable).arrayBuffer(), sink: writer.writable.getWriter() };
+      };
+      const colorOut = [deflater(), deflater()], alphaOut = alpha ? [deflater(), deflater()] : null;
+      const colorPrev = new Uint8Array(width * channels), alphaPrev = alpha ? new Uint8Array(width) : null;
       for (let top = 0; top < height; top += stripHeight) {
         const data = cached || readStrip(top);
         const pixels = data.length / 4;
@@ -284,32 +461,48 @@ const MtZip = (() => {
           }
         }
         if (mask) for (let p = 0, i = 3; p < pixels; p++, i += 4) mask[p] = data[i];
-        await colorSink.write(color);
-        if (mask) await alphaSink.write(mask);
+        await Promise.all([colorOut[0].sink.write(color), colorOut[1].sink.write(filterRows(color, width * channels, channels, colorPrev))]);
+        if (mask) await Promise.all([alphaOut[0].sink.write(mask), alphaOut[1].sink.write(filterRows(mask, width, 1, alphaPrev))]);
       }
-      await colorSink.close();
-      if (alphaSink) await alphaSink.close();
+      const smaller = async (pair, colors) => {
+        await Promise.all(pair.map(out => out.sink.close()));
+        const [plain, filtered] = await Promise.all(pair.map(out => out.result));
+        return filtered.byteLength < plain.byteLength
+          ? { data: new Uint8Array(filtered), parms: `<< /Predictor 15 /Colors ${colors} /BitsPerComponent 8 /Columns ${width} >>` }
+          : { data: new Uint8Array(plain), parms: "" };
+      };
+      const colorBest = await smaller(colorOut, channels), alphaBest = alphaOut ? await smaller(alphaOut, 1) : null;
       canvas.width = canvas.height = 0;
       return {
         width, height, orientation: 1,
         filter: "FlateDecode",
         colorSpace: gray ? "DeviceGray" : "DeviceRGB",
-        data: new Uint8Array(await colorResult),
-        mask: alphaResult ? new Uint8Array(await alphaResult) : null
+        decodeParms: colorBest.parms,
+        maskParms: alphaBest ? alphaBest.parms : "",
+        data: colorBest.data,
+        mask: alphaBest ? alphaBest.data : null
       };
     }
 
     async function prepareImage(bytes, name, toJpeg) {
       const jpeg = inspectJpeg(bytes);
       if (jpeg) {
+        const slim = slimJpeg(bytes, jpeg.components);
         return {
           width: jpeg.width, height: jpeg.height, orientation: jpeg.orientation,
           filter: "DCTDecode",
           colorSpace: jpeg.components === 1 ? "DeviceGray" : jpeg.components === 3 ? "DeviceRGB" : "DeviceCMYK",
           decode: jpeg.components === 4 && jpeg.adobe ? "[1 0 1 0 1 0 1 0]" : "",
-          data: bytes,
+          data: slim ? slim.data : bytes,
+          icc: slim ? slim.icc : null,
           mask: null
         };
+      }
+      let png = null;
+      if (!toJpeg) {
+        png = await inspectPng(bytes);
+        // 16비트·ICC PNG는 디코딩하면 정밀도·색 정보가 줄어 원본 그대로 넣는다.
+        if (png && (png.bits === 16 || png.icc)) return png;
       }
       const type = { png: "image/png", apng: "image/png", gif: "image/gif", webp: "image/webp", bmp: "image/bmp",
         dib: "image/bmp", avif: "image/avif", svg: "image/svg+xml", tif: "image/tiff", tiff: "image/tiff",
@@ -322,7 +515,10 @@ const MtZip = (() => {
       }
       try {
         if (!bitmap.width || !bitmap.height) throw new Error("크기가 0인 이미지입니다.");
-        return toJpeg ? await encodeJpegTiles(bitmap) : await encodeBitmap(bitmap);
+        if (toJpeg) return await encodeJpegTiles(bitmap);
+        const decoded = await encodeBitmap(bitmap);
+        // 둘 다 무손실이므로 더 작은 쪽을 쓴다.
+        return png && png.data.length <= decoded.data.length + (decoded.mask ? decoded.mask.length : 0) ? png : decoded;
       } finally {
         bitmap.close?.();
       }
@@ -451,6 +647,14 @@ const MtZip = (() => {
       return { w, h, matrix };
     }
 
+    async function sha256Hex(data) {
+      return [...new Uint8Array(await crypto.subtle.digest("SHA-256", data))].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function deflateBytes(data) {
+      return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+    }
+
     async function zipToPdf(file, onProgress, { toJpeg = false } = {}) {
       const listed = await MtZip.readDirectory(file);
       const candidates = listed.filter(entry => !MtZip.isJunk(entry.name) && imageExtensions.has(extensionOf(entry.name)))
@@ -460,13 +664,33 @@ const MtZip = (() => {
       const catalogId = pdf.reserve(), pagesId = pdf.reserve(), infoId = pdf.reserve();
       const pageIds = [];
       const skipped = [];
+      // 내용이 같은 이미지는 한 번만 저장하고 페이지에서 다시 참조한다. ICC 프로파일도 같은 것은 한 번만 넣는다.
+      const samePages = new Map(), iccIds = new Map();
+      const iccRef = async profile => {
+        const key = await sha256Hex(profile);
+        if (!iccIds.has(key)) {
+          const id = pdf.reserve(), n = iccComponents(profile);
+          pdf.stream(id, ` /N ${n} /Alternate /${n === 1 ? "DeviceGray" : n === 3 ? "DeviceRGB" : "DeviceCMYK"} /Filter /FlateDecode`, await deflateBytes(profile));
+          iccIds.set(key, id);
+        }
+        return `[/ICCBased ${iccIds.get(key)} 0 R]`;
+      };
       for (const [index, entry] of candidates.entries()) {
         onProgress(index, candidates.length);
-        let image;
+        let image, key;
         try {
           if (entry.flags & 1) throw new Error("암호가 걸린 파일");
           if (entry.method !== 0 && entry.method !== 8) throw new Error("지원하지 않는 압축 방식");
-          image = await prepareImage(await MtZip.readEntry(file, entry), entry.name, toJpeg);
+          const bytes = await MtZip.readEntry(file, entry);
+          key = await sha256Hex(bytes);
+          const same = samePages.get(key);
+          if (same) {
+            const pageId = pdf.reserve();
+            pdf.object(pageId, same.replace("%PARENT%", pagesId));
+            pageIds.push(pageId);
+            continue;
+          }
+          image = await prepareImage(bytes, entry.name, toJpeg);
         } catch {
           skipped.push(entry.name);
           continue;
@@ -479,11 +703,13 @@ const MtZip = (() => {
           let maskRef = "";
           if (tile.mask) {
             const maskId = pdf.reserve();
-            pdf.stream(maskId, ` /Type /XObject /Subtype /Image /Width ${image.width} /Height ${tile.rows} /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode`, tile.mask);
+            pdf.stream(maskId, ` /Type /XObject /Subtype /Image /Width ${image.width} /Height ${tile.rows} /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode${tile.maskParms ? " /DecodeParms " + tile.maskParms : ""}`, tile.mask);
             maskRef = ` /SMask ${maskId} 0 R`;
           }
+          let space = tile.icc ? await iccRef(tile.icc) : `/${tile.colorSpace}`;
+          if (tile.palette) space = `[/Indexed ${space} ${tile.palette.length / 3 - 1} <${[...tile.palette].map(b => b.toString(16).padStart(2, "0")).join("")}>]`;
           const imageId = pdf.reserve();
-          pdf.stream(imageId, ` /Type /XObject /Subtype /Image /Width ${image.width} /Height ${tile.rows} /ColorSpace /${tile.colorSpace} /BitsPerComponent 8 /Filter /${tile.filter}${tile.decode ? " /Decode " + tile.decode : ""}${maskRef}`, tile.data);
+          pdf.stream(imageId, ` /Type /XObject /Subtype /Image /Width ${image.width} /Height ${tile.rows} /ColorSpace ${space} /BitsPerComponent ${tile.bits || 8} /Filter /${tile.filter}${tile.decodeParms ? " /DecodeParms " + tile.decodeParms : ""}${tile.decode ? " /Decode " + tile.decode : ""}${maskRef}`, tile.data);
           resources.push(`/Im${number} ${imageId} 0 R`);
           // 띠는 위에서부터 차례로 쌓는다(띠가 하나면 방향 행렬을 그대로 쓴다).
           const tileMatrix = image.tiles
@@ -495,7 +721,9 @@ const MtZip = (() => {
         const contentId = pdf.reserve();
         pdf.stream(contentId, "", new TextEncoder().encode(content));
         const pageId = pdf.reserve();
-        pdf.object(pageId, `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${num(w)} ${num(h)}] /Resources << /XObject << ${resources.join(" ")} >> >> /Contents ${contentId} 0 R >>`);
+        const page = `<< /Type /Page /Parent %PARENT% 0 R /MediaBox [0 0 ${num(w)} ${num(h)}] /Resources << /XObject << ${resources.join(" ")} >> >> /Contents ${contentId} 0 R >>`;
+        pdf.object(pageId, page.replace("%PARENT%", pagesId));
+        samePages.set(key, page);
         pageIds.push(pageId);
       }
       onProgress(candidates.length, candidates.length);
