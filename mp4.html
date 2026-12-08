@@ -346,7 +346,8 @@ const overlayPanel=document.createElement('div');
 overlayPanel.innerHTML='<h3>이미지 자막·그림 추가</h3><label for="subimages">SMI 연결 이미지 또는 별도 이미지 (PNG · JPG · BMP · WEBP)</label><input id="subimages" type="file" accept=".png,.jpg,.jpeg,.bmp,.webp,image/png,image/jpeg,image/bmp,image/webp" multiple><p class="muted">SMI의 이미지 이름과 같은 파일을 추가하면 자동 연결됩니다. 별도 그림은 아래에서 표시 시간을 켜세요. 시간은 초, 위치는 화면의 왼쪽 위 기준 비율입니다.</p><div id="overlaylist"></div><p id="assetnote" role="status" class="muted"></p>';
 externalPanel.after(overlayPanel);
 function assetKey(name){return name.replace(/\\/g,'/').split('/').pop().normalize('NFC').toLowerCase()}
-function decodeEntities(value){const area=document.createElement('textarea');area.innerHTML=value.replace(/</g,'&lt;');return area.value}
+// 사용자 SMI 의 문자 참조(&amp; 등)만 풀고 태그는 해석하지 않는다. innerHTML 대신 비활성 문서(DOMParser)의 textContent 를 쓴다.
+function decodeEntities(value){if(!value.includes('&'))return value;return new DOMParser().parseFromString('<!doctype html><body>'+value.replace(/</g,'&lt;'),'text/html').body.textContent}
 function attrValues(source){const out={};for(const m of source.matchAll(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g))out[m[1].toLowerCase()]=decodeEntities(m[2]??m[3]??m[4]);return out}
 function safeColor(value,fallback){value=value.trim();return /^(#[0-9a-f]{3,8}|[a-z]+|rgba?\([\d.%\s,]+\))$/i.test(value)&&CSS.supports('color',value)?value:fallback}
 function applySmiStyle(base,css){const out={...base};for(const declaration of css.split(';')){const n=declaration.indexOf(':');if(n<0)continue;const key=declaration.slice(0,n).trim().toLowerCase(),value=declaration.slice(n+1).replace(/!important\s*$/i,'').trim();
@@ -674,11 +675,28 @@ async function makeTemporaryMP4(){
 }
 
 function discardDownload(){
+ clearTimeout(releaseTimer);releaseTimer=0;
  if(outputURL)URL.revokeObjectURL(outputURL);
  outputURL='';
  void savedOutput?.remove();
  savedOutput=null;
 }
+// 다운로드를 누른 뒤 브라우저가 파일을 넘겨받을 시간을 두고 결과 Blob URL 을 해제해 연속 작업 시 메모리를 돌려준다.
+// (iPhone·iPad Safari 는 저장 확인 창 때문에 더 길게 기다린다. 브라우저 저장소(OPFS)에 둔 큰 결과 파일은 다음 작업 시작 때 지운다)
+const RELEASE_MS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?60000:10000;
+let releaseTimer=0;
+$('download').addEventListener('click',e=>{
+ if(!outputURL){e.preventDefault();return}
+ clearTimeout(releaseTimer);
+ const url=outputURL;
+ releaseTimer=setTimeout(()=>{
+  releaseTimer=0;
+  if(outputURL!==url)return;
+  URL.revokeObjectURL(url);outputURL='';
+  $('download').removeAttribute('href');$('download').hidden=true;
+  if(!busy)status('저장한 결과를 메모리에서 정리했습니다. 다시 받으려면 다시 변환해 주십시오.');
+ },RELEASE_MS);
+});
 
 function recordingDestination(temp){
  let writer, pending=Promise.resolve(), queued=0, failure;

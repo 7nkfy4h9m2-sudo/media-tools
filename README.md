@@ -17,6 +17,9 @@
 - 각 도구는 **단일 HTML**(CSS·JS 인라인)이며 GitHub Pages 온라인 사용을 기준으로 합니다(오프라인 사본은 제공하지 않음).
 - `libass/subtitles-octopus-worker.js`·`.wasm`: MP4 Converter의 자막 엔진(libass-wasm 4.1.0, JavascriptSubtitlesOctopus 4.1.0 빌드). 자막을 합성할 때만 불러옵니다.
 - `ffmpeg/`: 변환 엔진 래퍼(@ffmpeg/core 0.12.10, 원본 그대로)와 MP4 Converter 워커. MP4 Converter·M3U8 to MP4가 함께 씁니다. wasm 본체는 jsDelivr에서 받아 **SHA-256이 원본과 같을 때만** 실행합니다.
+- 사용자 파일명·주소·스트림 정보는 `textContent`·`new Option()`으로만 화면에 넣습니다(`innerHTML`은 고정 문구 템플릿에만 사용).
+- 변환 엔진은 페이지를 열 때 받지 않고 처음 필요할 때 받습니다(M3U8 to MP4: 미리보기·변환, MP4 Converter: 파일 선택 후 빠른 저장 확인·변환, 자막 엔진: 자막 합성 시). M3U8 to MP4는 변환이 끝나면 엔진 워커를 종료해 WASM 메모리를 돌려주고, 두 도구 모두 결과 다운로드를 누르면 10초 뒤(iPhone·iPad는 60초 뒤) 결과 Blob URL을 해제합니다.
+- M3U8 to MP4는 `http://` 주소(재생목록 안의 세그먼트·키 주소 포함)를 요청하기 전에 혼합 콘텐츠 차단 안내를 표시합니다.
 - 모든 페이지에 최소 CSP(`object-src 'none'; base-uri 'none'; form-action 'none'`)를 넣었습니다. 인라인 스크립트·외부 연결은 기능상 필요해 막지 않습니다.
 
 ## 공통 블록

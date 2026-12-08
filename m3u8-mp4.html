@@ -160,7 +160,6 @@ const $ = id => document.getElementById(id);
 const state = { master:null, media:null, audioMedia:null, ff:null, ctrl:null, url:'', outUrl:null };
 
 /* ---------- 공통 ---------- */
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtBytes = n => n >= 1073741824 ? (n/1073741824).toFixed(2)+' GB' : n >= 1048576 ? (n/1048576).toFixed(1)+' MB' : Math.round(n/1024)+' KB';
 const fmtDur = s => { s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return (h ? h+':'+String(m).padStart(2,'0') : m)+':'+String(x).padStart(2,'0'); };
 const log = m => { const p = $('log'); p.textContent += m + '\n'; if (p.textContent.length > 60000) p.textContent = p.textContent.slice(-40000); p.scrollTop = p.scrollHeight; };
@@ -268,7 +267,24 @@ function parsePlaylist(text, base) {
   const maps = new Set(segs.map(s => s.map && s.map.uri + (s.map.range || '')));
   return { type:'media', segs, dur, ended, disc, drm, enc:segs.some(s => s.key), fmp4:!!segs[0].map, multiMap:maps.size > 1 };
 }
-async function loadPlaylist(url, signal) { return parsePlaylist(await fetchBuf(url, null, signal, true), url); }
+/* HTTPS 페이지(GitHub Pages)에서는 브라우저가 http:// 요청을 혼합 콘텐츠로 차단한다. 요청 전에 알기 쉬운 안내로 바꾼다. */
+const MIXED_MSG = 'http:// 주소는 브라우저 보안 정책(혼합 콘텐츠 차단) 때문에 이 HTTPS 페이지에서 받을 수 없습니다.\n같은 스트림의 https:// 주소가 있으면 그 주소를 넣어 주십시오. http 전용 스트림은 브라우저 웹앱으로는 받을 수 없으므로 PC용 다운로드 프로그램을 사용해 주십시오.';
+function checkUrl(u, what) {
+  let x;
+  try { x = new URL(u); } catch { throw new UserError('주소 형식이 올바르지 않습니다.'); }
+  if (x.protocol !== 'https:' && x.protocol !== 'http:') throw new UserError('주소는 https:// 로 시작해야 합니다.');
+  if (x.protocol === 'http:' && location.protocol === 'https:') throw new UserError((what ? what + '\n' : '') + MIXED_MSG);
+  return x.href;
+}
+function checkPlaylistUrls(pl) {
+  const list = pl.type === 'master'
+    ? [...pl.variants.map(v => v.uri), ...pl.audio.map(a => a.uri).filter(Boolean)]
+    : pl.segs.flatMap(sg => [sg.uri, sg.key && sg.key.uri, sg.map && sg.map.uri]).filter(Boolean);
+  const bad = list.find(u => /^http:/i.test(u) && location.protocol === 'https:');
+  if (bad) checkUrl(bad, '재생목록 안의 세그먼트·키 주소가 http:// 입니다.');
+  return pl;
+}
+async function loadPlaylist(url, signal) { checkUrl(url); return checkPlaylistUrls(parsePlaylist(await fetchBuf(url, null, signal, true), url)); }
 
 /* ---------- 스트림 분석 UI ---------- */
 $('srcForm').addEventListener('submit', async e => {
@@ -278,11 +294,12 @@ $('srcForm').addEventListener('submit', async e => {
   $('btnParse').disabled = true; $('btnParse').textContent = '분석 중…';
   try {
     state.url = url;
+    clearPreviews();
     const pl = await loadPlaylist(url);
     if (pl.type === 'master') {
       if (!pl.variants.length) throw new UserError('재생 가능한 화질 정보가 없습니다.');
       state.master = pl;
-      $('variant').innerHTML = pl.variants.map((v, i) => `<option value="${i}">${esc([v.res, v.bw ? (v.bw/1e6).toFixed(2)+' Mbps' : '', v.codecs].filter(Boolean).join(' · ') || '화질 '+(i+1))}</option>`).join('');
+      $('variant').replaceChildren(...pl.variants.map((v, i) => new Option([v.res, v.bw ? (v.bw/1e6).toFixed(2)+' Mbps' : '', v.codecs].filter(Boolean).join(' · ') || '화질 '+(i+1), String(i))));
       $('varWrap').hidden = false;
       await pickVariant();
     } else {
@@ -307,7 +324,7 @@ async function pickVariant() {
   const opts = [];
   if (!ext.length || group.some(a => !a.uri)) opts.push(['', '영상에 포함된 음성']);
   ext.forEach(a => opts.push([a.uri, a.name + (a.lang ? ` (${audioLangName(a.lang)})` : '')]));
-  $('audio').innerHTML = opts.map(([u, n]) => `<option value="${esc(u)}">${esc(n)}</option>`).join('');
+  $('audio').replaceChildren(...opts.map(([u, n]) => new Option(n, u)));
   const def = ext.find(a => a.def); if (def && !opts.some(o => o[0] === '')) $('audio').value = def.uri;
   const savedLang = prefGet(AUDIO_LANG_KEY), liked = savedLang && ext.find(a => audioLangKey(a.lang) === savedLang); if (liked) $('audio').value = liked.uri;
   $('audWrap').hidden = opts.length < 2 && opts[0][0] === '';
@@ -328,16 +345,24 @@ $('variant').addEventListener('change', () => { show($('srcErr')); pickVariant()
 $('audio').addEventListener('change', () => { const a = state.master?.audio.find(x => x.uri && x.uri === $('audio').value), k = a && audioLangKey(a.lang); if (k) prefSet(AUDIO_LANG_KEY, k); show($('srcErr')); pickAudio(); });
 if (prefGet(FASTSTART_KEY) !== null) $('faststart').checked = prefGet(FASTSTART_KEY) === '1';
 $('faststart').addEventListener('change', () => prefSet(FASTSTART_KEY, $('faststart').checked ? '1' : '0'));
+// 스트림 메타데이터(해상도·코덱·음성 이름 등)는 textContent 로만 넣는다(DOM XSS 차단)
+function chip(k, x) {
+  const c = document.createElement('span'); c.className = 'chip';
+  if (x === undefined) { c.textContent = k; return c; }
+  const b = document.createElement('b'); b.textContent = String(x);
+  c.append(String(k) + ' ', b);
+  return c;
+}
 function renderInfo(loading) {
   $('info').hidden = false;
   const m = state.media, chips = [], warns = [];
-  if (loading || !m) { $('chips').innerHTML = '<span class="chip">재생목록 불러오는 중…</span>'; $('srcWarn').hidden = true; setThumb($('thumb'), null); updateRun(); return; }
+  if (loading || !m) { $('chips').replaceChildren(chip('재생목록 불러오는 중…')); $('srcWarn').hidden = true; setThumb($('thumb'), null); updateRun(); return; }
   showPreview($('thumb'), m);
   const v = state.master ? state.master.variants[+$('variant').value] : null;
   if (v && v.res) chips.push(['해상도', v.res]);
   chips.push(['길이', fmtDur(m.dur)], ['세그먼트', m.segs.length + '개'], ['형식', m.fmp4 ? 'fMP4' : 'MPEG-TS'], ['암호화', m.enc ? 'AES-128' : '없음']);
   if (state.audioMedia) chips.push(['음성 트랙', '별도']);
-  $('chips').innerHTML = chips.map(([k, x]) => `<span class="chip">${esc(k)} <b>${esc(x)}</b></span>`).join('');
+  $('chips').replaceChildren(...chips.map(([k, x]) => chip(k, x)));
   const all = [m, state.audioMedia].filter(Boolean);
   if (all.some(p => p.drm)) warns.push('DRM(' + all.find(p => p.drm).drm + ')으로 보호된 스트림이라 변환할 수 없습니다.');
   if (all.some(p => !p.ended)) warns.push('라이브 스트림입니다. 현재 재생목록에 있는 구간까지만 저장됩니다.');
@@ -348,6 +373,11 @@ function renderInfo(loading) {
 }
 /* ---------- 미리보기 (세그먼트 1개만 받아 한 장면 추출, 결과 MP4와 무관) ---------- */
 const previewCache = new Map(); let prevSeq = 0;
+// 새 주소를 분석할 때 이전 미리보기 이미지(Blob URL)를 해제한다
+function clearPreviews() {
+  for (const job of previewCache.values()) job.then(r => { if (r && r.url) URL.revokeObjectURL(r.url); }, () => {});
+  previewCache.clear();
+}
 function makePreview(pl) {
   const n = pl.segs.length, s = pl.segs[Math.min(n - 1, Math.floor(n * 0.1))];
   const ck = s.uri + '|' + (s.range || '');
@@ -549,32 +579,66 @@ class FF {
     };
     this.w.onerror = e => { e.preventDefault(); this.fail(new Error(e.message || '변환 엔진 오류')); };
   }
-  call(type, d, tr = []) { return new Promise((ok, no) => { const id = ++this.n; this.wait.set(id, [ok, no]); this.w.postMessage({ id, type, d }, tr); }); }
+  call(type, d, tr = []) { return new Promise((ok, no) => { if (this.dead) return no(new DOMException('', 'AbortError')); const id = ++this.n; this.wait.set(id, [ok, no]); this.w.postMessage({ id, type, d }, tr); }); }
   fail(err) { for (const [, p] of this.wait) p[1](err); this.wait.clear(); }
   load(coreURL, wasmURL) { return this.call('load', { coreURL, wasmURL }); }
   exec(args) { return this.call('exec', { args }); }
   writeFile(path, data) { return this.call('write', { path, data }, [data.buffer]); }
   readFile(path) { return this.call('read', { path }); }
   deleteFile(path) { return this.call('delete', { path }); }
-  terminate() { this.w.terminate(); this.fail(new DOMException('', 'AbortError')); }
+  terminate() { this.dead = true; this.w.terminate(); this.fail(new DOMException('', 'AbortError')); }
 }
 let ffLoading = null;   // 미리보기·실행이 동시에 요청해도 엔진은 한 번만 불러옴
+// 지연 로딩: 페이지에 들어올 때는 엔진을 받지 않고, 미리보기·변환에 처음 필요할 때 받는다.
+// 검증을 마친 엔진 파일(Blob URL)은 기억해 두어, 메모리 해제를 위해 워커를 끝낸 뒤 다시 시작할 때 재다운로드하지 않는다.
+let engineFiles = null;
+function getEngineFiles() {
+  if (!engineFiles) {
+    engineFiles = Promise.all([
+      verifiedBlobURL([ENGINE.js.local], ENGINE.js.sha256, 'text/javascript'),
+      verifiedBlobURL([ENGINE.wasm.cdn], ENGINE.wasm.sha256, 'application/wasm')
+    ]);
+    engineFiles.catch(() => { engineFiles = null; });
+  }
+  return engineFiles;
+}
+// 변환이 끝나면 워커를 종료해 ffmpeg.wasm 메모리(가상 파일 시스템·WASM 힙)를 브라우저에 돌려준다.
+// WASM 메모리는 파일을 지워도 줄어들지 않으므로, 연속 작업 시 탭 메모리 부족(OOM)을 막으려면 워커 종료가 필요하다.
+function disposeFF() { if (state.ff) { try { state.ff.terminate(); } catch {} state.ff = null; } }
 function getFF(status) {
   if (state.ff) return Promise.resolve(state.ff);
-  status && status('변환 엔진 준비 중… (처음 한 번 약 32MB를 받습니다)');
+  status && status(engineFiles ? '변환 엔진 준비 중…' : '변환 엔진 준비 중… (처음 한 번 약 32MB를 받습니다)');
   return ffLoading || (ffLoading = (async () => {
     const ff = new FF(msg => { state.onLog && state.onLog(msg); });
     try {
-      const [core, wasm] = await Promise.all([
-        verifiedBlobURL([ENGINE.js.local], ENGINE.js.sha256, 'text/javascript'),
-        verifiedBlobURL([ENGINE.wasm.cdn], ENGINE.wasm.sha256, 'application/wasm')
-      ]);
+      const [core, wasm] = await getEngineFiles();
       await ff.load(core, wasm);
       return (state.ff = ff);
     } catch (e) { ff.w.terminate(); throw e instanceof UserError ? e : new UserError('변환 엔진을 시작하지 못했습니다: ' + e.message); }
     finally { ffLoading = null; }
   })());
 }
+/* ---------- 결과 파일 Blob URL 해제 ---------- */
+// 다운로드를 누른 뒤 브라우저가 파일을 넘겨받을 시간을 두고 Blob URL 을 해제한다(iPhone·iPad Safari 는 저장 확인 창 때문에 더 길게).
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const RELEASE_MS = IOS ? 60000 : 10000;
+let releaseTimer = 0;
+function releaseOutput() {
+  clearTimeout(releaseTimer); releaseTimer = 0;
+  if (state.outUrl) { URL.revokeObjectURL(state.outUrl); state.outUrl = null; }
+  $('dl').removeAttribute('href');
+}
+$('dl').addEventListener('click', e => {
+  if (!state.outUrl) { e.preventDefault(); return; }
+  clearTimeout(releaseTimer);
+  releaseTimer = setTimeout(() => {
+    releaseOutput();
+    $('result').hidden = true;
+    $('status').textContent = '저장한 결과를 메모리에서 정리했습니다. 다시 받으려면 다시 변환해 주십시오.';
+  }, RELEASE_MS);
+});
+window.addEventListener('pagehide', e => { if (!e.persisted) { releaseOutput(); disposeFF(); } });
+
 /* ---------- 실행 ---------- */
 $('btnRun').addEventListener('click', run);
 /* 작업 중 화면 꺼짐 방지 (지원 브라우저만). 다른 앱으로 전환하면 모바일 브라우저가 네트워크를 멈출 수 있음 */
@@ -598,7 +662,7 @@ async function run() {
   const ctrl = state.ctrl = new AbortController(), signal = ctrl.signal;
   const status = t => { $('status').textContent = t; };
   show($('runErr')); $('result').hidden = true;
-  if (state.outUrl) { URL.revokeObjectURL(state.outUrl); state.outUrl = null; }
+  releaseOutput();
   $('btnRun').disabled = true; $('btnCancel').hidden = false; $('runHint').hidden = false; $('btnParse').disabled = true; setProg(0);
   const tracks = [{ pl:m, label:'영상' }]; if (state.audioMedia) tracks.push({ pl:state.audioMedia, label:'음성' });
   const total = tracks.reduce((a, t) => a + t.pl.segs.length, 0);
@@ -642,8 +706,9 @@ async function run() {
     state.busyFF = false;
     if (signal.aborted) throw new DOMException('', 'AbortError');
     if (code !== 0) { tail.forEach(l => log(l)); throw new UserError('MP4 합성에 실패했습니다. 작업 기록을 확인해 주세요.\n코덱이 MP4에 맞지 않거나 구간마다 설정이 다른 스트림일 수 있습니다.'); }
-    const out = await ff.readFile('out.mp4');
     written.push('out.mp4');
+    const out = await ff.readFile('out.mp4');
+    try { await ff.deleteFile('out.mp4'); written.pop(); } catch {}   // 가상 파일 시스템의 결과 파일 즉시 삭제(FS.unlink)
     const blob = new Blob([out], { type:'video/mp4' });
     state.outUrl = URL.createObjectURL(blob);
     const name = ($('fname').value.trim() || 'video').replace(/[\\/:*?"<>|]+/g, '_').replace(/\.mp4$/i, '') + '.mp4';
@@ -659,6 +724,7 @@ async function run() {
   } finally {
     state.onLog = null;
     if (state.ff) for (const n of written) { try { await state.ff.deleteFile(n); } catch {} }
+    disposeFF();
     keepAwake(false); $('runHint').hidden = true;
     state.ctrl = null; $('btnCancel').hidden = true; $('btnParse').disabled = false; updateRun();
   }
