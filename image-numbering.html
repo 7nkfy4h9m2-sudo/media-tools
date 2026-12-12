@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png"><link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png"><link rel="icon" type="image/x-icon" sizes="32x32 48x48" href="favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Image Numbering · Media Tools</title>
-  <style>:root{color-scheme:light;color:#22252b;--accent:#2468e7;--muted:#626872;--line:#e8eaee;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,Apple SD Gothic Neo,Pretendard,Noto Sans KR,Malgun Gothic,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:800px;margin:0 auto;padding:48px 20px 60px}:is(button,a):focus-visible{outline-offset:3px;outline:3px solid #4586fb}header{margin-bottom:22px}h1{letter-spacing:-.06em;margin:0;font-size:clamp(1.65rem,5vw,2.25rem)}.drop{text-align:center;background:#f5f8ff;border:2px dashed #9ab9ef;border-radius:12px;padding:22px 14px}.drop.active{border-color:var(--accent);background:#e6efff}.drop strong{font-size:1.05rem}.drop p,.hint,.status{color:var(--muted);font-size:.88rem;line-height:1.65}.drop p{margin:6px 0 14px}button{font:inherit;color:#22252b;cursor:pointer;background:#fff;border:1px solid #d6dbe2;border-radius:8px;padding:8px 13px;font-weight:700}button:hover:not(:disabled){border-color:var(--accent);background:#e6efff}button:disabled{opacity:.55;cursor:default}h2{margin:0;font-size:1.08rem}.total{color:var(--accent);text-align:right;font-size:.88rem;font-weight:700}.hint{margin:6px 0 12px}ol{margin:0;padding:0;list-style:none}li{border-top:1px solid var(--line);grid-template-columns:2.2rem minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;display:grid}.index{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}.folder-name{overflow-wrap:anywhere;display:block}.folder-detail{color:var(--muted);margin-top:4px;font-size:.85rem;display:block}.controls{gap:5px;display:flex}.controls button{min-width:36px;padding:6px 8px;font-size:.82rem}.status{overflow-wrap:anywhere;flex:200px;margin:0}.status.error{color:#a02c26}progress{width:100%;height:8px;accent-color:var(--accent)}@media (width<=520px){main{padding:20px 12px 32px}li{grid-template-columns:1.4rem minmax(0,1fr)}.controls{grid-column:2}}#drop.file-picker{box-sizing:border-box;color:#22252b;width:100%;min-height:166px;font:inherit;text-align:center;box-shadow:none;cursor:pointer;background:#fafbfc;border:1px dashed #cdd5df;border-radius:18px;place-items:center;margin:0 0 16px;padding:20px;transition:background-color .12s,border-color .12s;display:grid;position:relative}#drop.file-picker strong{pointer-events:none;font-size:16px;font-weight:700}#drop.file-picker:hover:not(:disabled):not(:has(input:disabled)){background:#e6efff;border-color:#3478f6}#drop.file-picker:focus-visible,#drop.file-picker:has(input:focus-visible){outline-offset:3px;outline:2px solid #3478f6}#drop.file-picker:disabled,#drop.file-picker:has(input:disabled){opacity:.4;cursor:not-allowed}#drop.file-picker>input[type=file]{opacity:0;width:100%;max-width:none;height:100%;cursor:inherit;margin:0;position:absolute;inset:0}@media (width<=760px){#drop.file-picker{min-height:140px;padding:16px}}@media (prefers-reduced-motion:reduce){#drop.file-picker{transition:none}}.work-card{background:#fff;border:1px solid #e4e6ea;border-radius:22px;min-width:0;padding:0;display:block}.work-card [hidden]{display:none}.work-head{border-bottom:1px solid #e4e6ea;justify-items:center;gap:20px;padding:20px 24px;display:grid}.work-head h2{align-items:center;gap:10px;margin:0;font-size:17px;display:flex}.work-count{color:#646a74;background:#f0f1f3;border-radius:8px;padding:4px 8px;font-size:13px;font-weight:650;display:inline-block}.work-controls{flex-wrap:wrap;justify-content:center;gap:12px;display:flex}.work-state{padding:20px 24px 0}.work-state #status{color:#646a74;overflow-wrap:anywhere;margin:0;font-size:14px;line-height:1.55}.work-state #status.error{color:#a02c26}.work-state progress{appearance:none;color:#3478f6;background:#eef0f2;border:0;border-radius:99px;width:100%;height:6px;margin:12px 0 0;display:block;overflow:hidden}.work-state progress::-webkit-progress-bar{background:#eef0f2}.work-state progress::-webkit-progress-value{background:#3478f6}.work-state progress::-moz-progress-bar{background:#3478f6}.work-content{padding:0 24px 20px}.work-content video,.work-content canvas{max-width:100%;margin:12px auto 0;display:block}.work-footer{border-top:1px solid #e4e6ea;flex-wrap:wrap;gap:12px;padding:20px 24px;display:flex}.work-footer>:is(button,a){text-align:center;flex:110px}.work-controls button,.work-footer>:is(button,a){color:#22252b;min-height:42px;font:inherit;cursor:pointer;background:#fafbfc;border:1px solid #cdd5df;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:650;text-decoration:none}.work-controls button:hover:not(:disabled),.work-footer>:is(button,a):hover:not(:disabled){background:#e6efff;border-color:#3478f6}.work-card button:disabled{opacity:.42;cursor:not-allowed}@media (width<=760px){.work-card{padding:0}}main{width:100%;max-width:1280px;padding:30px 42px 42px}main>header{margin:0 0 28px}main>header h1{font-size:clamp(28px,4vw,44px);font-weight:750;line-height:1.12}#folder-hint{margin:16px 0 12px}@media (width<=760px){main{padding:18px 16px 30px}main>header{margin-bottom:22px}}.media-title-row{justify-content:space-between;align-items:center;gap:12px;display:flex}.media-title-row h1{overflow-wrap:anywhere;min-width:0}.media-home{box-sizing:border-box;border:1px solid var(--line,#e4e6ea);background:var(--panel,#fff);width:44px;height:44px;color:inherit;border-radius:13px;flex:none;place-items:center;text-decoration:none;display:inline-grid}.media-home:hover{color:#2468e7;background:#e6efff;border-color:#3478f6}.media-home:focus-visible{outline-offset:3px;outline:2px solid #3478f6}.media-home[hidden]{display:none}.pick-menu{z-index:20;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);background:#ffffffd1;border:1px solid #ffffff99;border-radius:20px;outline:1px solid #0d16291a;min-width:220px;padding:6px;position:fixed;box-shadow:0 18px 48px #0d162929,0 2px 8px #0d162914}.pick-menu[hidden]{display:none}@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.pick-menu{background:#fff}}.pick-menu button{color:#1d1d1f;width:100%;min-height:48px;font:inherit;text-align:left;cursor:pointer;background:0 0;border:0;border-radius:14px;align-items:center;gap:14px;padding:0 16px;font-size:16px;font-weight:500;display:flex}.pick-menu button:hover,.pick-menu button:focus-visible{background:#3478f61a;outline:none}.pick-menu button:active{background:#3478f629}.pick-menu svg{flex:none}</style>
+  <style>:root{color-scheme:light;color:#22252b;--accent:#2468e7;--muted:#626872;--line:#e8eaee;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,Apple SD Gothic Neo,Pretendard,Noto Sans KR,Malgun Gothic,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:800px;margin:0 auto;padding:48px 20px 60px}:is(button,a):focus-visible{outline-offset:3px;outline:3px solid #4586fb}header{margin-bottom:22px}h1{letter-spacing:-.06em;margin:0;font-size:clamp(1.65rem,5vw,2.25rem)}.drop{text-align:center;background:#f5f8ff;border:2px dashed #9ab9ef;border-radius:12px;padding:22px 14px}.drop.active{border-color:var(--accent);background:#e6efff}.drop strong{font-size:1.05rem}.drop p,.hint,.status{color:var(--muted);font-size:.88rem;line-height:1.65}.drop p{margin:6px 0 14px}button{font:inherit;color:#22252b;cursor:pointer;background:#fff;border:1px solid #d6dbe2;border-radius:8px;padding:8px 13px;font-weight:700}button:hover:not(:disabled){border-color:var(--accent);background:#e6efff}button:disabled{opacity:.55;cursor:default}h2{margin:0;font-size:1.08rem}.total{color:var(--accent);text-align:right;font-size:.88rem;font-weight:700}.hint{margin:6px 0 12px}ol{margin:0;padding:0;list-style:none}li{border-top:1px solid var(--line);grid-template-columns:2.2rem minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;display:grid}.index{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}.folder-name{overflow-wrap:anywhere;display:block}.folder-detail{color:var(--muted);margin-top:4px;font-size:.85rem;display:block}.controls{gap:5px;display:flex}.controls button{min-width:36px;padding:6px 8px;font-size:.82rem}.status{overflow-wrap:anywhere;flex:200px;margin:0}.status.error{color:#a02c26}progress{width:100%;height:8px;accent-color:var(--accent)}@media (width<=520px){main{padding:20px 12px 32px}li{grid-template-columns:1.4rem minmax(0,1fr)}.controls{grid-column:2}}#drop.file-picker{box-sizing:border-box;color:#22252b;width:100%;min-height:166px;font:inherit;text-align:center;box-shadow:none;cursor:pointer;background:#fafbfc;border:1px dashed #cdd5df;border-radius:18px;place-items:center;margin:0 0 16px;padding:20px;transition:background-color .12s,border-color .12s;display:grid;position:relative}#drop.file-picker strong{pointer-events:none;font-size:16px;font-weight:700}#drop.file-picker:hover:not(:disabled):not(:has(input:disabled)){background:#e6efff;border-color:#3478f6}#drop.file-picker:focus-visible,#drop.file-picker:has(input:focus-visible){outline-offset:3px;outline:2px solid #3478f6}#drop.file-picker:disabled,#drop.file-picker:has(input:disabled){opacity:.4;cursor:not-allowed}#drop.file-picker>input[type=file]{opacity:0;width:100%;max-width:none;height:100%;cursor:inherit;margin:0;position:absolute;inset:0}@media (width<=760px){#drop.file-picker{min-height:140px;padding:16px}}@media (prefers-reduced-motion:reduce){#drop.file-picker{transition:none}}.work-card{background:#fff;border:1px solid #e4e6ea;border-radius:22px;min-width:0;padding:0;display:block}.work-card [hidden]{display:none}.work-head{border-bottom:1px solid #e4e6ea;justify-items:center;gap:20px;padding:20px 24px;display:grid}.work-head h2{align-items:center;gap:10px;margin:0;font-size:17px;display:flex}.work-count{color:#646a74;background:#f0f1f3;border-radius:8px;padding:4px 8px;font-size:13px;font-weight:650;display:inline-block}.work-controls{flex-wrap:wrap;justify-content:center;gap:12px;display:flex}.work-state{padding:20px 24px 0}.work-state #status{color:#646a74;overflow-wrap:anywhere;margin:0;font-size:14px;line-height:1.55}.work-state #status.error{color:#a02c26}.work-state progress{appearance:none;color:#3478f6;background:#eef0f2;border:0;border-radius:99px;width:100%;height:6px;margin:12px 0 0;display:block;overflow:hidden}.work-state progress::-webkit-progress-bar{background:#eef0f2}.work-state progress::-webkit-progress-value{background:#3478f6}.work-state progress::-moz-progress-bar{background:#3478f6}.work-content{padding:0 24px 20px}.work-content video,.work-content canvas{max-width:100%;margin:12px auto 0;display:block}.work-footer{border-top:1px solid #e4e6ea;flex-wrap:wrap;gap:12px;padding:20px 24px;display:flex}.work-footer>:is(button,a){text-align:center;flex:110px}.work-controls button,.work-footer>:is(button,a){color:#22252b;min-height:42px;font:inherit;cursor:pointer;background:#fafbfc;border:1px solid #cdd5df;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:650;text-decoration:none}.work-controls button:hover:not(:disabled),.work-footer>:is(button,a):hover:not(:disabled){background:#e6efff;border-color:#3478f6}.work-card button:disabled{opacity:.42;cursor:not-allowed}@media (width<=760px){.work-card{padding:0}}main{width:100%;max-width:1280px;padding:30px 42px 42px}main>header{margin:0 0 28px}main>header h1{font-size:clamp(28px,4vw,44px);font-weight:750;line-height:1.12}#folder-hint{margin:16px 0 12px}@media (width<=760px){main{padding:18px 16px 30px}main>header{margin-bottom:22px}}.media-title-row{justify-content:space-between;align-items:center;gap:12px;display:flex}.media-title-row h1{overflow-wrap:anywhere;min-width:0}.media-home{box-sizing:border-box;border:1px solid var(--line,#e4e6ea);background:var(--panel,#fff);width:44px;height:44px;color:inherit;border-radius:13px;flex:none;place-items:center;text-decoration:none;display:inline-grid}.media-home:hover{color:#2468e7;background:#e6efff;border-color:#3478f6}.media-home:focus-visible{outline-offset:3px;outline:2px solid #3478f6}.media-home[hidden]{display:none}.pick-menu{z-index:20;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);background:#ffffffd1;border:1px solid #ffffff99;border-radius:20px;outline:1px solid #0d16291a;min-width:220px;padding:6px;position:fixed;box-shadow:0 18px 48px #0d162929,0 2px 8px #0d162914}.pick-menu[hidden]{display:none}@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.pick-menu{background:#fff}}.pick-menu button{color:#1d1d1f;width:100%;min-height:48px;font:inherit;text-align:left;cursor:pointer;background:0 0;border:0;border-radius:14px;align-items:center;gap:14px;padding:0 16px;font-size:16px;font-weight:500;display:flex}.pick-menu button:hover,.pick-menu button:focus-visible{background:#3478f61a;outline:none}.pick-menu button:active{background:#3478f629}.pick-menu svg{flex:none}.sort-order{background:#f0f1f3;border-radius:14px;gap:2px;padding:2px;display:inline-flex}.work-controls .sort-order button{background:0 0;border-color:#0000;border-radius:12px;min-height:38px;color:#646a74}.work-controls .sort-order button[aria-pressed=true]{color:#1f5fd6;background:#fff;border-color:#cdd5df}.work-controls .sort-order button:hover:not(:disabled):not([aria-pressed=true]){color:#22252b;background:#e6efff;border-color:#0000}</style>
 
 
 
@@ -35,6 +35,10 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
         <h2 id="numbering-title">처리 순서 <span id="total" class="work-count" aria-live="polite">0개</span></h2>
         <div class="work-controls">
           <button id="add-folder" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="pick-menu">＋ 추가</button>
+          <div id="sort-order" class="sort-order" role="group" aria-label="이름순 정렬">
+            <button type="button" data-sort="asc" aria-pressed="true" title="이름 오름차순으로 정렬(1→9, ㄱ→ㅎ, A→Z)">오름차순</button>
+            <button type="button" data-sort="desc" aria-pressed="false" title="이름 내림차순으로 정렬(9→1, ㅎ→ㄱ, Z→A)">내림차순</button>
+          </div>
           <button id="clear-folders" type="button" disabled>초기화</button>
         </div>
       </header>
@@ -43,7 +47,7 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
         <progress id="progress" aria-label="ZIP 만들기 진행률" max="100" value="0"></progress>
       </div>
       <div class="work-content">
-        <p id="folder-hint" class="hint" hidden>위에서부터 처리합니다. 폴더는 바로 들어 있는 이미지만 파일명 순서로, ZIP은 하위 폴더까지 경로·파일명 순서로 넣습니다.</p>
+        <p id="folder-hint" class="hint" hidden>위에서부터 처리합니다. 여러 항목을 한 번에 추가하면 선택한 정렬(오름차순·내림차순)에 따라 이름순으로 넣습니다. 폴더는 바로 들어 있는 이미지만 파일명 순서로, ZIP은 하위 폴더까지 경로·파일명 순서로 넣습니다.</p>
         <ol id="folders" role="list"></ol>
       </div>
       <div class="work-footer">
@@ -340,8 +344,21 @@ const MtZip = (() => {
     const pickMenu = document.querySelector("#pick-menu");
     const clearFolders = document.querySelector("#clear-folders");
     const folderHint = document.querySelector("#folder-hint");
+    const sortButtons = [...document.querySelectorAll("#sort-order button[data-sort]")];
+    const sortKey = "media-tools.numbering.sort-order";
     const folders = [];
+    let sortOrder = (() => { try { return localStorage.getItem(sortKey) === "desc" ? "desc" : "asc"; } catch { return "asc"; } })();
     let nextId = 1;
+
+    // 이름은 숫자를 값으로 비교한다(1, 2, 10 순서). 같으면 코드 순서로 정해 결과가 항상 같게 한다.
+    function compareItems(left, right) {
+      const order = compareNames(left.name, right.name) || (left.name < right.name ? -1 : Number(left.name > right.name));
+      return sortOrder === "desc" ? -order : order;
+    }
+
+    function syncSortButtons() {
+      for (const button of sortButtons) button.setAttribute("aria-pressed", String(button.dataset.sort === sortOrder));
+    }
     let busy = false;
     let dragDepth = 0;
 
@@ -397,6 +414,7 @@ const MtZip = (() => {
       addFolder.disabled = busy;
       if (busy) closeMenu(false);
       clearFolders.disabled = busy || folders.length === 0;
+      for (const button of sortButtons) button.disabled = busy;
       folderHint.hidden = folders.length === 0;
       download.disabled = busy || count === 0 || count > limit;
       drop.disabled = busy;
@@ -434,6 +452,7 @@ const MtZip = (() => {
         let added = 0;
         let ignored = skipped;
         const broken = [];
+        const additions = [];
         for (const candidate of candidates) {
           let files;
           if (candidate.zip) {
@@ -447,12 +466,14 @@ const MtZip = (() => {
             files = orderedImages(candidate.files);
           }
           if (files.length) {
-            folders.push({ id: nextId++, name: candidate.name, files });
+            additions.push({ id: nextId++, name: candidate.name, files });
             added++;
           } else {
             ignored++;
           }
         }
+        // 한 번에 추가한 항목은 선택한 정렬 방향의 이름순으로 기존 목록 뒤에 붙인다.
+        folders.push(...additions.sort(compareItems));
         const notes = (ignored ? ` 추가할 이미지가 없는 항목 ${ignored}개를 건너뛰었습니다.` : "")
           + (broken.length ? ` 읽을 수 없는 ZIP ${broken.length}개(${broken.join(", ")})를 건너뛰었습니다.` : "");
         if (added) {
@@ -546,6 +567,17 @@ const MtZip = (() => {
       const zips = files.filter(MtZip.isZipFile);
       void addFolders(() => ({ candidates: zips.map(zip => ({ name: zip.name, zip })), skipped: files.length - zips.length }));
     });
+    for (const button of sortButtons) {
+      button.addEventListener("click", () => {
+        if (busy) return;
+        sortOrder = button.dataset.sort;
+        try { localStorage.setItem(sortKey, sortOrder); } catch {}
+        syncSortButtons();
+        folders.sort(compareItems);
+        const label = sortOrder === "desc" ? "내림차순" : "오름차순";
+        announceCount(render(), folders.length > 1 ? `이름 ${label}으로 정렬했습니다.` : `이름 ${label}을 선택했습니다. 다음에 추가하는 항목에 적용됩니다.`);
+      });
+    }
     clearFolders.addEventListener("click", () => {
       if (busy) return;
       folders.length = 0;
@@ -652,6 +684,7 @@ const MtZip = (() => {
         render();
       }
     });
+    syncSortButtons();
     render();
   </script>
 <script id="mt-motion-js">/* Media Tools motion layer v2 — 기능 코드는 건드리지 않고 DOM 상태 변화만 관찰한다. Web Animations API를 써서 클래스·레이아웃을 건드리지 않는다. */

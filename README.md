@@ -8,7 +8,7 @@
 | `webp-converter.html` | 이미지(WebP·JPEG·PNG/APNG·GIF·BMP) → PNG/GIF |
 | `image-vertical-merger.html` | 이미지 세로 병합(PNG) |
 | `mp4.html` | 동영상·애니메이션 WebP → MP4, 자막 합성(libass) |
-| `image-numbering.html` | 폴더·ZIP별 이미지 일련번호 ZIP(최대 9999장, 1000장 이상이면 4자리 번호, ZIP은 하위 폴더 포함) |
+| `image-numbering.html` | 폴더·ZIP별 이미지 일련번호 ZIP(최대 9999장, 1000장 이상이면 4자리 번호, ZIP은 하위 폴더 포함, 목록 이름 오름차순·내림차순 정렬, 여러 항목 추가 시 자동 이름순 정렬) |
 | `m3u8-mp4.html` | m3u8(HLS) → MP4(재인코딩 없음) |
 | `zip-pdf.html` | 이미지 ZIP → PDF(ZIP마다 1개, 원본 크기, 화질 그대로 용량 절약: JPEG 재압축 없이 EXIF·썸네일·덧붙은 데이터 제거, PNG 압축 데이터 그대로 사용, 그 밖의 이미지는 PNG 예측 필터로 무손실 압축, 같은 이미지는 한 번만 저장, ICC 색 프로파일 유지, 선택 시 JPEG 외 이미지를 JPEG 품질 90으로 변환, Safari는 공유 시트로 최대 5개·500 MB씩 묶어 저장) |
 
@@ -52,3 +52,4 @@
 | `media-tools.m3u8.faststart` | M3U8 to MP4 faststart 체크 상태 |
 | `media-tools.merger.gap` | Image Vertical Merger 이미지 간격 |
 | `media-tools.zip-pdf.to-jpeg` | ZIP to PDF ‘JPEG 외 이미지를 JPEG로 변환’ 체크 상태 |
+| `media-tools.numbering.sort-order` | Image Numbering 이름 정렬 방향(`asc`·`desc`) |
