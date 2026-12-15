@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EZscIhjLnsErEQokQaZ1mbmoYmHcHBbQu0MWlCgbnM0=' 'sha256-z13x/WTTly48shYJW+Old9BZt19DMnw5r4a1zvZq1uM=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' blob: data:; connect-src 'self' blob: https:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f3f4f6">
@@ -90,6 +90,7 @@ input[type=file]::file-selector-button:active{transform:scale(.97)}
   <h1>M3U8 to MP4</h1><span class="ver">v1.3.0</span>
 </header>
 <main>
+  <p class="hint">재생목록과 미디어, 키는 지정된 외부 서버에서 받습니다. 변환 시 다운로드 한도는 재시도를 포함해 1 GiB입니다.</p>
   <section class="card" id="candCard" hidden>
     <h2>찾은 주소 <span class="opt" id="candCount"></span><button class="icon x" id="candClose" type="button" aria-label="목록 닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
     <div class="cands" id="cands"></div>
@@ -162,14 +163,23 @@ const state = { master:null, media:null, audioMedia:null, ff:null, ctrl:null, ur
 /* ---------- 공통 ---------- */
 const fmtBytes = n => n >= 1073741824 ? (n/1073741824).toFixed(2)+' GB' : n >= 1048576 ? (n/1048576).toFixed(1)+' MB' : Math.round(n/1024)+' KB';
 const fmtDur = s => { s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return (h ? h+':'+String(m).padStart(2,'0') : m)+':'+String(x).padStart(2,'0'); };
-const log = m => { const p = $('log'); p.textContent += m + '\n'; if (p.textContent.length > 60000) p.textContent = p.textContent.slice(-40000); p.scrollTop = p.scrollHeight; };
-const show = (el, msg) => { el.textContent = msg || ''; el.hidden = !msg; };
+const redact = msg => String(msg).replace(/https?:\/\/[^\s]+/gi, '[주소 생략]');
+const log = m => { const p = $('log'); p.textContent += redact(m) + '\n'; if (p.textContent.length > 60000) p.textContent = p.textContent.slice(-40000); p.scrollTop = p.scrollHeight; };
+const show = (el, msg) => { el.textContent = msg ? redact(msg) : ''; el.hidden = !msg; };
 class UserError extends Error {}
 function concat(list, size = list.reduce((a, b) => a + b.byteLength, 0)) { const out = new Uint8Array(size); let o = 0; for (const b of list) { out.set(b, o); o += b.byteLength; } return out; }
 
 const STALL_MS = 20000;   // 이 시간 동안 데이터가 한 바이트도 오지 않으면 요청을 끊고 다시 시도
 class StallError extends Error { constructor() { super('서버 응답이 멈춤'); this.name = 'StallError'; } }
-async function fetchBuf(url, range, signal, asText) {
+class SizeError extends UserError {}
+const received = new WeakMap(); // 영상과 음성이 하나의 변환 신호를 공유한다.
+async function fetchBuf(url, range, signal, asText, limit = asText ? 8 * 2**20 : 256 * 2**20) {
+  const checkSize = size => {
+    if (size > limit) throw new SizeError('응답 크기 한도 초과 (' + limit + ' 바이트)');
+    if (signal && received.get(signal) + size > 2**30) throw new SizeError('다운로드 한도 1 GiB를 초과했습니다.');
+  };
+  if (signal && !received.has(signal)) received.set(signal, 0);
+  checkUrl(url);
   const local = new AbortController();
   const onAbort = () => local.abort();
   if (signal) { if (signal.aborted) throw new DOMException('', 'AbortError'); signal.addEventListener('abort', onAbort, { once:true }); }
@@ -179,7 +189,7 @@ async function fetchBuf(url, range, signal, asText) {
   try {
     arm();
     let res;
-    try { res = await fetch(url, { headers, signal:local.signal, credentials:'omit', cache:'no-store' }); }
+    try { res = await fetch(url, { headers, signal:local.signal, credentials:'omit', referrerPolicy:'no-referrer', redirect:'follow', cache:'no-store' }); }
     catch (e) {
       if (stalled) throw new StallError();
       if (e.name === 'AbortError') throw e;
@@ -187,31 +197,38 @@ async function fetchBuf(url, range, signal, asText) {
     }
     if (!res.ok) throw new UserError(`서버가 요청을 거부했습니다 (HTTP ${res.status}).` + (res.status === 403 || res.status === 401 ? '\n주소가 만료됐거나 로그인·리퍼러 확인이 필요한 스트림일 수 있습니다.' : ''));
     const len = res.headers.get('content-encoding') ? 0 : +res.headers.get('content-length') || 0;
-    let out = len ? new Uint8Array(len) : null, size = 0;
+    const finalUrl = checkUrl(res.url || url);
+    checkSize(len);
+    let size = 0;
     const chunks = [];
     try {
       const rd = res.body.getReader();
       for (;;) {
         arm();
         const { done, value } = await rd.read(); if (done) break;
-        if (out && size + value.byteLength <= len) out.set(value, size); else { if (out) { chunks.push(out.subarray(0, size)); out = null; } chunks.push(value); }
         size += value.byteLength;
+        if (size > limit) throw new SizeError('응답 크기 한도를 초과했습니다.');
+        if (signal) {
+          checkSize(value.byteLength);
+          received.set(signal, received.get(signal) + value.byteLength);
+        }
+        chunks.push(value);
       }
     } catch (e) {
       if (stalled) throw new StallError();
       if (e.name === 'AbortError') throw e;
+      if (e instanceof SizeError) throw e;
       throw new Error('받는 도중 연결이 끊김');
     }
-    if (out) out = size === len ? out : out.subarray(0, size);
-    else out = chunks.length === 1 ? chunks[0] : concat(chunks, size);
-    return asText ? new TextDecoder().decode(out) : out;
-  } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', onAbort); }
+    const out = chunks.length === 1 ? chunks[0] : concat(chunks, size);
+    return asText ? {text:new TextDecoder().decode(out), finalUrl} : out;
+  } finally { local.abort(); clearTimeout(timer); if (signal) signal.removeEventListener('abort', onAbort); }
 }
 async function withRetry(fn, signal, onRetry, tries = 3) {
   for (let i = 0; ; i++) {
     try { return await fn(); }
     catch (e) {
-      if (e.name === 'AbortError' || signal?.aborted || i >= tries) throw e;
+      if (e instanceof SizeError || e.name === 'AbortError' || signal?.aborted || i >= tries) throw e;
       const wait = Math.min(1000 * 2 ** i, 8000);
       onRetry && onRetry(i + 1, e);
       await new Promise((ok, no) => { const t = setTimeout(ok, wait); signal && signal.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('', 'AbortError')); }, { once:true }); });
@@ -272,6 +289,7 @@ const MIXED_MSG = 'http:// 주소는 브라우저 보안 정책(혼합 콘텐츠
 function checkUrl(u, what) {
   let x;
   try { x = new URL(u); } catch { throw new UserError('주소 형식이 올바르지 않습니다.'); }
+  if (x.username || x.password) throw new UserError('사용자 인증 정보가 포함된 주소는 지원하지 않습니다.');
   if (x.protocol !== 'https:' && x.protocol !== 'http:') throw new UserError('주소는 https:// 로 시작해야 합니다.');
   if (x.protocol === 'http:' && location.protocol === 'https:') throw new UserError((what ? what + '\n' : '') + MIXED_MSG);
   return x.href;
@@ -282,9 +300,13 @@ function checkPlaylistUrls(pl) {
     : pl.segs.flatMap(sg => [sg.uri, sg.key && sg.key.uri, sg.map && sg.map.uri]).filter(Boolean);
   const bad = list.find(u => /^http:/i.test(u) && location.protocol === 'https:');
   if (bad) checkUrl(bad, '재생목록 안의 세그먼트·키 주소가 http:// 입니다.');
+  for (const u of list) checkUrl(u);
   return pl;
 }
-async function loadPlaylist(url, signal) { checkUrl(url); return checkPlaylistUrls(parsePlaylist(await fetchBuf(url, null, signal, true), url)); }
+async function loadPlaylist(url, signal) {
+  const {text, finalUrl} = await fetchBuf(url, null, signal, true);
+  return checkPlaylistUrls(parsePlaylist(text, finalUrl));
+}
 
 /* ---------- 스트림 분석 UI ---------- */
 $('srcForm').addEventListener('submit', async e => {
@@ -293,6 +315,7 @@ $('srcForm').addEventListener('submit', async e => {
   show($('srcErr')); $('info').hidden = true; state.master = state.media = state.audioMedia = null; updateRun();
   $('btnParse').disabled = true; $('btnParse').textContent = '분석 중…';
   try {
+    keyCache.clear();
     state.url = url;
     clearPreviews();
     const pl = await loadPlaylist(url);
@@ -479,7 +502,7 @@ function updateRun() {
 /* ---------- 다운로드 ---------- */
 const keyCache = new Map();
 function getKey(uri, signal) {
-  if (!keyCache.has(uri)) keyCache.set(uri, withRetry(() => fetchBuf(uri, null, signal), signal).then(b => {
+  if (!keyCache.has(uri)) keyCache.set(uri, withRetry(() => fetchBuf(uri, null, signal, false, 16), signal).then(b => {
     if (b.byteLength !== 16) throw new UserError('복호화 키 형식이 올바르지 않습니다. DRM 또는 인증이 필요한 스트림일 수 있습니다.');
     return crypto.subtle.importKey('raw', b, 'AES-CBC', false, ['decrypt']);
   }).catch(e => { keyCache.delete(uri); throw e; }));
@@ -722,6 +745,8 @@ async function run() {
     else { status(''); show($('runErr'), e instanceof UserError ? e.message : '오류가 발생했습니다: ' + (e.message || e)); log('[오류] ' + (e.stack || e.message || e)); }
     $('prog').hidden = true;
   } finally {
+    ctrl.abort();
+    keyCache.clear();
     state.onLog = null;
     if (state.ff) for (const n of written) { try { await state.ff.deleteFile(n); } catch {} }
     disposeFF();

@@ -1,0 +1,4 @@
+d53dbfbd9ddc9641daeeca8aa6e822cd2964c5e2aee9cb74ccc3fb6cb0ad88e1  ffmpeg/decode-worker.js
+b266ab5b952555881dd6310663986994a182acb2b7ff25cf10a25f7a37ac2b21  ffmpeg/ffmpeg-core.js
+f95f2186c6ea37701cd2badb65568d3e501404deaab7e8460722435cd37f8d56  libass/subtitles-octopus-worker.js
+62892886b4a75dbc6a92e12fcd794c7ddaf95f395e09d4a75612c572612f42a9  libass/subtitles-octopus-worker.wasm

@@ -20,7 +20,35 @@
 - 사용자 파일명·주소·스트림 정보는 `textContent`·`new Option()`으로만 화면에 넣습니다(`innerHTML`은 고정 문구 템플릿에만 사용).
 - 변환 엔진은 페이지를 열 때 받지 않고 처음 필요할 때 받습니다(M3U8 to MP4: 미리보기·변환, MP4 Converter: 파일 선택 후 빠른 저장 확인·변환, 자막 엔진: 자막 합성 시). M3U8 to MP4는 변환이 끝나면 엔진 워커를 종료해 WASM 메모리를 돌려주고, 두 도구 모두 결과 다운로드를 누르면 10초 뒤(iPhone·iPad는 60초 뒤) 결과 Blob URL을 해제합니다.
 - M3U8 to MP4는 `http://` 주소(재생목록 안의 세그먼트·키 주소 포함)를 요청하기 전에 혼합 콘텐츠 차단 안내를 표시합니다.
-- 모든 페이지에 최소 CSP(`object-src 'none'; base-uri 'none'; form-action 'none'`)를 넣었습니다. 인라인 스크립트·외부 연결은 기능상 필요해 막지 않습니다.
+- 모든 HTML은 인라인 스크립트의 SHA-256을 CSP에 등록합니다. 스타일은 인라인을 허용합니다. 영상 도구만 Worker와 WASM을 허용합니다. HLS는 외부 HTTPS, MP4는 jsDelivr 및 자체 리소스에 연결할 수 있습니다.
+- HLS는 쿠키와 리퍼러를 보내지 않고 리디렉션을 따라갑니다. 상대 경로는 최종 재생목록 URL 기준으로 해석합니다. 작업 기록에서는 HTTP(S) 주소를 가립니다. 외부 서버는 요청 주소와 IP를 볼 수 있습니다.
+
+## 처리 한도
+
+| 대상 | 한도 |
+|---|---|
+| ZIP 하나 | 목록 5만 항목 및 32 MiB, 해제 크기 파일당 256 MiB 및 합계 2 GiB. 이미지 외 파일도 포함 |
+| HLS | 목록당 8 MiB, 미디어 응답당 256 MiB, 변환당 누적 1 GiB(영상·음성·키·재시도 포함, 분석·미리보기 제외) |
+| WebP Converter | 입력당 256 MiB, GIF 재인코딩 누적 1억 픽셀 |
+| 세로 병합 | 디코딩 후 원본당 1억 픽셀, 출력 840 × 최대 32,767 픽셀 |
+| MP4 녹화 | 비디오 캔버스 33,554,432 픽셀 |
+| ZIP to PDF | PNG 직접 삽입 시 ICC 해제 데이터 16 MiB, 초과 시 기본 디코딩 경로 사용 |
+
+이 값은 입력 처리 기준입니다. 실제 메모리 사용량은 브라우저와 디코더에 따라 달라집니다.
+
+## 변경 후 검사
+
+공통 블록을 수정한 경우 먼저 `python scripts/motion_sync.py`를 실행합니다. 스크립트 변경 내용을 검토한 후 `python scripts/csp.py`로 해시를 갱신합니다. 엔진 교체 시 공식 배포본과 대조한 뒤 `scripts/engines.sha256`을 갱신합니다.
+
+```sh
+python scripts/motion_sync.py --check
+python scripts/csp.py --check
+sha256sum -c scripts/engines.sha256
+node scripts/regression.mjs
+python scripts/browser_test.py
+```
+
+Node.js 24 및 Python Playwright와 Chrome 또는 Chromium을 사용합니다. 브라우저 검사는 로컬 서버와 모의 응답을 사용합니다.
 
 ## 공통 블록
 
