@@ -42,6 +42,42 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Quiet) as server, sync_playwright() a
                   const [entry] = await MtZip.readDirectory(file);
                   return (await MtZip.readEntry(file, entry)).length;
                 }""", list(raw)) == len(png)
+            if path.stem == 'image-numbering':
+                def add_zips(*names):
+                    existing = page.locator('#folders li').count()
+                    page.set_input_files('#zip-picker', [
+                        dict(name=name, mimeType='application/zip', buffer=raw) for name in names
+                    ])
+                    page.wait_for_function('n => document.querySelectorAll("#folders li").length === n && !document.querySelector("#download").disabled', arg=existing + len(names))
+
+                add_zips('다.zip', '나.cbz')
+                assert page.locator('#download-name').input_value() == '나'
+                page.click('[data-sort="desc"]')
+                assert page.locator('#download-name').input_value() == '나'
+                add_zips('가.zip')
+                assert page.locator('#download-name').input_value() == '가'
+                page.click('button[aria-label="가.zip 제거"]')
+                assert page.locator('#download-name').input_value() == '나'
+                page.fill('#download-name', '새 파일명.zip')
+                add_zips('가.zip')
+                assert page.locator('#download-name').input_value() == '새 파일명.zip'
+                with page.expect_download() as download:
+                    page.click('#download')
+                result = download.value
+                assert result.suggested_filename == '새 파일명.zip'
+                with zipfile.ZipFile(result.path()) as output:
+                    assert sorted(output.namelist()) == ['001.png', '002.png', '003.png']
+                page.wait_for_function('!document.querySelector("#download").disabled')
+                page.fill('#download-name', '')
+                with page.expect_download() as download:
+                    page.click('#download')
+                assert download.value.suggested_filename == '가.zip'
+                page.wait_for_function('!document.querySelector("#download").disabled')
+                page.click('#clear-folders')
+                assert page.locator('#download-name').input_value() == ''
+                assert page.locator('#download-name').is_disabled()
+                add_zips('마.zip')
+                assert page.locator('#download-name').input_value() == '마'
             if path.stem == 'zip-pdf':
                 page.set_input_files('#picker', dict(name='a.zip', mimeType='application/zip', buffer=raw))
                 page.click('#convert')
