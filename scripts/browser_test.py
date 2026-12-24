@@ -7,7 +7,7 @@ import threading
 import zipfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 os.chdir(Path(__file__).resolve().parents[1])
 
@@ -48,7 +48,8 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Quiet) as server, sync_playwright() a
                     page.set_input_files('#zip-picker', [
                         dict(name=name, mimeType='application/zip', buffer=raw) for name in names
                     ])
-                    page.wait_for_function('n => document.querySelectorAll("#folders li").length === n && !document.querySelector("#download").disabled', arg=existing + len(names))
+                    expect(page.locator('#folders li')).to_have_count(existing + len(names))
+                    expect(page.locator('#download')).to_be_enabled()
 
                 add_zips('다.zip', '나.cbz')
                 assert page.locator('#download-name').input_value() == '나'
@@ -67,12 +68,12 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Quiet) as server, sync_playwright() a
                 assert result.suggested_filename == '새 파일명.zip'
                 with zipfile.ZipFile(result.path()) as output:
                     assert sorted(output.namelist()) == ['001.png', '002.png', '003.png']
-                page.wait_for_function('!document.querySelector("#download").disabled')
+                expect(page.locator('#download')).to_be_enabled()
                 page.fill('#download-name', '')
                 with page.expect_download() as download:
                     page.click('#download')
                 assert download.value.suggested_filename == '가.zip'
-                page.wait_for_function('!document.querySelector("#download").disabled')
+                expect(page.locator('#download')).to_be_enabled()
                 page.click('#clear-folders')
                 assert page.locator('#download-name').input_value() == ''
                 assert page.locator('#download-name').is_disabled()
