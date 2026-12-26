@@ -765,6 +765,78 @@ function postToEngine(worker,message,onFail){
   catch{try{worker.postMessage(message);}catch(error){onFail(error);}}
  });
 }
+// Only inspect bounded metadata. Keep media bytes and all chunk offsets in place.
+async function recoverMovTiming(file){
+ let pos=0, movie, media=false, budget=20000;
+ while(pos<file.size){
+  if(--budget<0)return;
+  const h=new DataView(await file.slice(pos,pos+16).arrayBuffer());
+  if(h.byteLength<8)return;
+  const type=h.getUint32(4);
+  let size=h.getUint32(0)||file.size-pos, header=8;
+  if(size===1){
+   if(h.byteLength<16)return;
+   size=Number(h.getBigUint64(8));header=16;
+  }
+  if(size<header||size>file.size-pos)return;
+  if(type===0x6d6f6f76){
+   if(movie||size>32*1024*1024)return;
+   movie={pos,size,header};
+  }
+  if(type===0x6d646174&&size>header)media=true;
+  pos+=size;
+ }
+ if(!movie||!media)return;
+ const buffer=await file.slice(movie.pos,movie.pos+movie.size).arrayBuffer();
+ const view=new DataView(buffer), u=i=>view.getUint32(i);
+ let changed=false, approximate=false;
+ function scan(start,end,level){
+  const boxes=new Map();
+  for(let i=start;i<end;){
+   if(--budget<0||end-i<8)return false;
+   const size=u(i), tag=String.fromCharCode(...new Uint8Array(buffer,i+4,4));
+   if(size<8||size>end-i)return false;
+   if(level<4&&tag===['trak','mdia','minf','stbl'][level]){
+    if(!scan(i+8,i+size,level+1))return false;
+   }
+   if(level===4&&['ctts','stsz','stts'].includes(tag)){
+    if(boxes.has(tag))return false;
+    boxes.set(tag,{i,size});
+   }
+   i+=size;
+  }
+  const c=boxes.get('ctts');
+  if(!c)return true;
+  const z=boxes.get('stsz'),t=boxes.get('stts');
+  if(!z||!t||z.size<20||t.size<16||c.size<16||view.getUint8(c.i+8)>1)return false;
+  const samples=u(z.i+16);
+  if(!samples||samples>10000000||z.size!==20+(u(z.i+12)?0:4*samples))return false;
+  function total(box,n){
+   let sum=0;
+   for(let j=0;j<n;j++){
+    const count=u(box.i+16+j*8);
+    if(!count||count>samples-sum)return -1;
+    sum+=count;
+   }
+   return sum;
+  }
+  const n=u(t.i+12);
+  if(t.size!==16+n*8||total(t,n)!==samples)return false;
+  const capacity=Math.floor((c.size-16)/8), declared=u(c.i+12);
+  if(declared<=capacity&&total(c,declared)===samples)return true;
+  if(c.size===16+8*capacity&&total(c,capacity)===samples){
+   view.setUint32(c.i+12,capacity);
+  }else{
+   // Ignore unusable presentation offsets only on the retry.
+   view.setUint32(c.i+4,0x66726565);
+   approximate=true;
+  }
+  changed=true;
+  return true;
+ }
+ if(!scan(movie.header,movie.size,0)||!changed)return;
+ return {file:new Blob([file.slice(0,movie.pos),buffer,file.slice(movie.pos+movie.size)],{type:file.type}),approximate};
+}
 function softwareConvert(file,temp,mode){
  if(file.size>softwareMax)throw Error('소프트웨어 변환은 4 GiB 이하 원본 파일을 지원합니다.');
  if(!temp&&file.size>memoryMax)throw Error('200 MiB를 넘는 소프트웨어 변환에는 브라우저 전용 저장소가 필요합니다.');
@@ -870,11 +942,22 @@ $('start').onclick=async()=>{
  const stop=()=>{if(videoFrame)video.cancelVideoFrameCallback(videoFrame);cancelAnimationFrame(frame);clearTimeout(timer);video.pause();if(rec&&rec.state!=='inactive')rec.stop();if(stream)stream.getTracks().forEach(t=>t.stop());};
  abortJob=error=>{cancelled=true;cancelSoftware?.(error);rejectPendingLoad?.(error);if(rejectPending)rejectPending(error);stop()};
  let intermediateTemp=null, recordingTemp=null, destination=null;
+ let recoveryNote='';
  const runSoftware=async()=>{
   if(selected.size>softwareMax)throw Error('소프트웨어 변환은 4 GiB 이하 원본 파일을 지원합니다.');
   intermediateTemp=await makeTemporaryMP4().catch(error=>{if(selected.size>memoryMax)throw error;return null;});
   if(cancelled)throw Error('변환을 취소했습니다.');
-  return softwareConvert(selected,intermediateTemp);
+  try{return await softwareConvert(selected,intermediateTemp);}
+  catch(error){
+   if(cancelled||!/corrupted CTTS atom|error reading header|End of file/i.test(error.message))throw error;
+   status('영상 시간 정보를 검사하는 중입니다…');
+   const repair=await recoverMovTiming(selected).catch(()=>null);
+   if(cancelled)throw error;
+   if(!repair)throw Error('영상 헤더를 읽지 못했습니다. 자동 복구할 수 있는 시간 정보를 찾지 못했습니다. 원본을 다시 다운로드해 주세요.\n'+error.message);
+   recoveryNote=repair.approximate?'\n손상된 시간 정보를 제외해 일부 프레임이 누락될 수 있습니다. 화면 순서와 음성 동기를 확인해 주세요.':'\nCTTS 항목 수를 자동 복구했습니다.';
+   $('progress').value=0;
+   return softwareConvert(repair.file,intermediateTemp);
+  }
  };
  const softwareCheckbox=$('softwareDecode');
  softwareCheckbox.disabled=true;
@@ -912,7 +995,7 @@ $('start').onclick=async()=>{
   if(intermediate){
    if(!needsComposition){
     offerMP4(intermediate,intermediateTemp);
-    status('소프트웨어 변환 완료 · '+bytes(intermediate.size));
+    status('소프트웨어 변환 완료 · '+bytes(intermediate.size)+recoveryNote);
     return;
    }
    status('자막·이미지 합성용 MP4를 읽는 중입니다…');
@@ -966,7 +1049,7 @@ $('start').onclick=async()=>{
    drawing=draw(metadata.mediaTime).catch(e=>abortJob?.(e)).finally(()=>{drawing=null;if(!cancelled&&!finished)nextFrame()});
   })}
   await draw(0);if(cancelled)throw Error('변환이 중단되었습니다.');rec.start(1000);captureTrack.requestFrame();nextFrame();await video.play();timer=setTimeout(()=>abortJob(Error('재생이 지연되어 변환을 중단했습니다. 화면 잠금이나 지원 코덱을 확인해 주세요.')),video.duration*2000+60000);
-  const blob=await result;offerMP4(blob,recordingTemp);status('변환 완료 · '+bytes(blob.size)+' · '+canvas.width+' × '+canvas.height+'\n'+(missedFrames?'주의: 처리 중 '+missedFrames+'프레임의 누락이 감지되었습니다.\n':'')+'원본과 동일한 프레임 수·타이밍은 보장되지 않습니다. 다운로드한 뒤 영상과 소리를 확인하세요.');
+  const blob=await result;offerMP4(blob,recordingTemp);status('변환 완료 · '+bytes(blob.size)+recoveryNote+' · '+canvas.width+' × '+canvas.height+'\n'+(missedFrames?'주의: 처리 중 '+missedFrames+'프레임의 누락이 감지되었습니다.\n':'')+'원본과 동일한 프레임 수·타이밍은 보장되지 않습니다. 다운로드한 뒤 영상과 소리를 확인하세요.');
  }catch(e){status(e.message||'변환에 실패했습니다.',true)}finally{finished=true;stop();renderer?.dispose();video.onloadeddata=null;video.onerror=null;video.onended=null;video.removeAttribute('src');video.load();video.hidden=true;if(source)source.disconnect();if(ctx)await ctx.close().catch(()=>{});if(inputURL)URL.revokeObjectURL(inputURL);inputURL='';await destination?.abort();if(intermediateTemp!==savedOutput)await intermediateTemp?.remove();if(recordingTemp!==savedOutput)await recordingTemp?.remove();abortJob=null;busy=false;softwareCheckbox.disabled=false;input.disabled=false;$('fontfiles').disabled=false;$('subtitle').disabled=false;setExternalDisabled(false);subtitleChoice();$('cancel').hidden=true;}
 };
 window.addEventListener('pagehide',event=>{if(!event.persisted){abortJob?.(Error('페이지를 닫았습니다.'));discardDownload();}});
